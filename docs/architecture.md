@@ -50,26 +50,19 @@ sequenceDiagram
 
 ## Comparison engine
 
+> **Source of truth:** [`docs/contracts/README.md`](contracts/README.md) (interface, sectioning, normalisation, matching, verdicts). The summary below is only an overview.
+
 The engine is a set of pure functions so it can be tested without Forge.
 
 1. **Sectionise.** Walk the page body in Atlassian Document Format (a JSON tree) and split at heading nodes. Each section is keyed by its heading path, for example `Checkout > Refunds`.
-2. **Normalise.** Reduce each section to comparable text: drop formatting marks, collapse whitespace, ignore generated identifiers.
+2. **Normalise.** Reduce each section to comparable text with an allow-list of fields: formatting marks, whitespace and generated identifiers are never read.
 3. **Hash.** Store a hash of the normalised text for each pinned section.
-4. **Match.** Match sections between versions by heading path first, then by content hash. The same hash under a different heading is a rename or move, not a change.
-5. **Report.** For each pinned section: unchanged, changed, renamed or moved, or removed.
+4. **Match.** Match sections between versions by heading path first, then by content hash. The same hash under a different heading is a rename or move, not a change. A hash match is trusted only for text of at least 20 characters (contract 7.14).
+5. **Report.** For each pinned section, one of **five** verdicts: `unchanged`, `changed`, `renamed`, `moved` or `removed`. Only `changed` and `removed` raise a flag.
 
 ## Data model (draft)
 
-To be finalised before the engine is written.
-
-| Field | Meaning |
-|---|---|
-| `issueKey` | The pinned Jira issue |
-| `pageId` | The Confluence page |
-| `pinnedVersion` | Page version number at pin time |
-| `sections[]` | For each pinned section: `key` (heading path) and `hash` |
-| `state` | `current`, `changed`, or `acknowledged` |
-| `changedInVersion` | Page version in which a change was first detected |
+Defined in [`docs/contracts/data-model.md`](contracts/data-model.md) (record shape, keys, lifecycle) and section 10 of the contract. In short: one record per issue in Forge Key-Value Store, an index key per page and issue, and `state` of `current`, `changed` or `acknowledged`.
 
 Storing hashes instead of page text keeps page content out of app storage. Older bodies are fetched from Confluence when the before and after view is opened.
 
@@ -87,9 +80,11 @@ Storing hashes instead of page text keeps page content out of app storage. Older
 
 ## Known limits of the approach
 
-- A section that is both renamed and edited is reported as "removed" plus "new section".
-- Pages with no headings fall back to whole-page comparison.
-- Edits inside tables, macros and embedded content may not be detected precisely. The acceptance suite records which cases pass and which do not.
+- A section that is both renamed and edited is reported as `removed` (contract 7.1). It flags, but the message is wrong.
+- A deleted section whose exact text exists elsewhere is reported as `moved` and does not flag (contract 7.14).
+- Pages with no headings are one section, the introduction, so a pin there behaves like "watch the page" minus formatting noise.
+- Changed macro parameters and replaced images are not detected (contract 7.8, 7.9).
+- The acceptance suite records which cases pass and which do not.
 - Pinning is manual unless auto-pin from a single Confluence link is built.
 
 ## Verified so far

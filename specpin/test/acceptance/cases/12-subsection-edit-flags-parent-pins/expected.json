@@ -1,0 +1,18 @@
+{
+  "case": "12-subsection-edit-flags-parent-pins",
+  "description": "In Checkout > Refunds > Partial refunds, 'only some items are returned' becomes 'at least one item is returned'",
+  "edit": "In Checkout > Refunds > Partial refunds, 'only some items are returned' becomes 'at least one item is returned'.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "changed",
+    "P3": "unchanged",
+    "P4": "changed"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-2",
+    "SPEC-4"
+  ],
+  "reason": "Sub-sections belong to their parents, so the edit changes Refunds (P2) and Checkout (P4). Sibling Payment methods (P1) and Requirements (P3) are unchanged."
+}

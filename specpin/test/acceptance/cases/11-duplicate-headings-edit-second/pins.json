@@ -1,0 +1,36 @@
+{
+  "page": {
+    "id": "fixture-page-1",
+    "title": "Checkout specification",
+    "beforeVersion": 1,
+    "afterVersion": 2
+  },
+  "pins": [
+    {
+      "pinId": "P3",
+      "issueKey": "SPEC-3",
+      "path": [
+        "Requirements"
+      ],
+      "occurrence": 1
+    },
+    {
+      "pinId": "P5",
+      "issueKey": "SPEC-5",
+      "path": [
+        "Edge cases",
+        "Example"
+      ],
+      "occurrence": 1
+    },
+    {
+      "pinId": "P6",
+      "issueKey": "SPEC-6",
+      "path": [
+        "Edge cases",
+        "Example"
+      ],
+      "occurrence": 2
+    }
+  ]
+}

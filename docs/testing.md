@@ -4,40 +4,49 @@
 
 | Level | What it covers | How it runs | State |
 |---|---|---|---|
-| Unit tests | Section splitter, normaliser, comparison and matching | `npm test` in `specpin/`, no Forge needed | Not written yet |
-| Acceptance suite | A fixed set of page edits with the expected flagged issues | Unit-level, driven from fixture pages | Not written yet |
+| Fixture checks | The 12 case folders are well formed and agree with the contract | `npm test` in `specpin/` | Written, passing |
+| Unit tests | Section splitter, normaliser, comparison and matching, plus the list in contract 8.7 | `npm test` in `specpin/`, no Forge needed | Not written yet (stage 2) |
+| Acceptance suite | 12 page edits with the expected verdicts and flagged issues | Unit-level, driven from fixture pages | Runner written, `todo` until the engine exists |
 | Integration checks | Event delivery, REST calls, storage, on a real site | `forge deploy`, then `forge logs` | Two day-1 checks passed |
 | Manual click-through | Issue panel, byline item, first-run flow | A person on the development site | Not started |
 | Clean-install test | Install from the written guide on a second empty site | A person who did not write the code | Not started |
 
 ## The acceptance suite
 
-The suite is the app's central claim made checkable. It is written and committed **before** the comparison code, so the expected results cannot be adjusted to fit the implementation.
+> **Source of truth:** [`docs/contracts/README.md`](contracts/README.md). It defines the fixture page, the pins, the 12 cases, the pass line and the runner. If this page disagrees with it, the contract wins.
 
-**Fixture:** one page with three headed sections and one requirements table; three issues, each pinned to a different section.
+The suite is the app's central claim made checkable. It was written and committed **before** the comparison code, so the expected results cannot be adjusted to fit the implementation. Fixtures and `expected.json` files are not edited to make a test pass.
 
-**Each case records:** the edit made, the issues expected to be flagged, and the reason.
+**Fixture:** one page, "Checkout specification", with ten sections (including two with the same heading path, a list, an ordered list and a requirements table). Six pins on four to six issues; each case uses three or four of them (contract 8.1 to 8.2).
 
-The full suite will have 12 cases. The kinds of edit planned so far, to be written out with fixtures:
+**Verdicts:** five, not four: `unchanged`, `changed`, `renamed`, `moved`, `removed`. A flag is raised only for `changed` and `removed`.
 
-| Kind of edit | Expected |
-|---|---|
-| Change a sentence in one section | Only the issue pinned to that section is flagged |
-| Formatting only (bold, italics) | Nothing flagged |
-| Whitespace only | Nothing flagged |
-| Reorder sections without changing text | Nothing flagged |
-| Rename a heading | Reported as renamed, not as changed |
-| Move a section under another heading | Reported as moved |
-| Edit a table cell | To be decided; record the actual result |
-| Revert to the pinned text | Flag clears |
-| Add a new section | Nothing flagged |
-| Delete a pinned section | The issue pinned to it is flagged as removed |
+**The 12 cases** (contract 8.3). **F** marks formatting-only cases:
 
-**Baseline for comparison:** a page-level mode that flags every pinned issue on every edit. This is what "watch the page" gives today.
+| No. | Edit | Expected |
+|---|---|---|
+| 01 | Change a sentence in one section | Only that section's issue is flagged |
+| 02 F | Bold, italic, colour, underline, code marks | Nothing flagged |
+| 03 F | Whitespace, empty paragraph, split paragraph, hard break | Nothing flagged |
+| 04 F | New `localId`s, table layout and widths, mention name, status colour, inline comment | Nothing flagged |
+| 05 | Edit unpinned sections and add a new section between two pins | Nothing flagged |
+| 06 | Rename a pinned heading | `renamed`, not flagged |
+| 07 | Move a pinned section under another heading | `moved`, not flagged |
+| 08 | Delete a pinned section | `removed`, flagged |
+| 09 | Edit one table cell | `changed`, flagged |
+| 10 | Add a list item | `changed`, flagged |
+| 11 | Edit the second of two same-path sections | Only the pin on the second is flagged |
+| 12 | Edit a sub-section | The sub-section pin's parent pins are flagged, siblings are not |
 
-**Pass line:** at least 10 of 12 cases correct, and no flag on any formatting-only edit. Below that line the app is no better than a page notifier.
+**Reorder and revert are unit tests, not cases.** "Reorder sections" and "revert to the pinned text" are in the stage 2 unit tests (contract 8.7) together with rename plus edit, heading level change and a pin on the introduction.
 
-**Report misses.** Cases the app gets wrong are listed in the README and shown in the demo, not hidden.
+**Baseline for comparison:** "watch the page" flags every pinned issue on every edit. On this suite that is 37 flags where 7 are expected. The runner computes both numbers from the fixtures.
+
+**Pass line** (contract 8.5): at least 10 of 12 cases correct, and no flag on any formatting-only edit (02, 03, 04). The scorecard test decides the exit code. A single miss is printed but does not fail the run by itself. Below the line the app is no better than a page notifier.
+
+**Running it:** from `specpin/`, `npm test`. While the engine is a stub, the acceptance cases are `todo` and the run is green. `SPECPIN_STRICT=1 npm test` turns that off and fails until the engine passes. A partly built engine always fails.
+
+**Report misses.** Cases the app gets wrong are listed in the README and shown in the demo, not hidden. Known silent misses, such as a deleted section whose text appears elsewhere, are in contract 7.
 
 ## What cannot be tested automatically
 
