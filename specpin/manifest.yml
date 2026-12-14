@@ -1,0 +1,52 @@
+modules:
+  jira:issuePanel:
+    - key: specpin-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SpecPin
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # Temporary: a full page under the Apps menu, easier to find than the issue panel.
+  jira:globalPage:
+    - key: specpin-checks-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SpecPin
+  # Day-1 test: receive Confluence page updates in the same app as the Jira panel.
+  trigger:
+    - key: specpin-page-updated
+      function: on-page-updated
+      events:
+        - avi:confluence:updated:page
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-page-updated
+      handler: spike.onPageUpdated
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    # Needed to receive Confluence page events.
+    - read:confluence-content.summary
+    # Needed to read a page (and its older versions) through the v2 REST API.
+    - read:page:confluence
+    # Needed to search issues and to write an issue property.
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/5c3b141a-cb0b-4bb1-9a4f-5dfd6583aa2c
+  # One app across two products: Jira is required, Confluence is optional.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
