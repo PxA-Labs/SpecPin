@@ -128,6 +128,18 @@ function inlineRun(nodes) {
 }
 
 /**
+ * The text of a run of inline nodes as a heading title (4.3): exactly what a paragraph
+ * holding the same nodes would give (5.2 steps 1 and 2). sectionise.js uses this so titles
+ * and bodies can never follow different rules.
+ *
+ * @param {object[]} nodes  Inline nodes (the content of a heading).
+ * @returns {string}
+ */
+export function inlineTitle(nodes) {
+  return collapseWhitespace(inlineRun(Array.isArray(nodes) ? nodes : []));
+}
+
+/**
  * What one inline node contributes (first table of 5.3).
  *
  * @param {object} node

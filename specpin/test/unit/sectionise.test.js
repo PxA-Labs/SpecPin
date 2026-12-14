@@ -231,3 +231,46 @@ test('4.5 fixture page (case 01 before.adf.json) gives exactly the contract tabl
   ]);
   assert.ok(s.every((x) => x.title === (x.path[x.path.length - 1] ?? '')));
 });
+
+// ---- 4.3 titles follow the section 5 inline rules (same as a paragraph) ----
+const titleOf = (...inline) =>
+  sectionise(doc({ type: 'heading', attrs: { level: 1 }, content: inline }))[1].title;
+
+test('4.3 title applies NFC', () => {
+  assert.equal(titleOf(text('e\u0301')), '\u00e9');
+});
+
+test('4.3 title deletes the four invisible characters but keeps ZWNJ/ZWJ', () => {
+  assert.equal(titleOf(text('a\u200bb\u2060c\ufeffd\u00ade')), 'abcde');
+  assert.equal(titleOf(text('a\u200cb\u200dc')), 'a\u200cb\u200dc');
+});
+
+test('4.3 title deletes marker characters from text', () => {
+  assert.equal(titleOf(text('a\u27e6b\u27e7c\u241ed\u241fe')), 'abcde');
+});
+
+test('4.3 title drops struck text and turns control characters into spaces', () => {
+  assert.equal(titleOf(text('A '), text('gone', [{ type: 'strike' }]), text('B\tC')), 'A B C');
+});
+
+test('4.3 title writes markers for status, date, emoji, inlineCard', () => {
+  assert.equal(titleOf({ type: 'status', attrs: { text: 'DONE', color: 'green' } }), '\u27e6status:DONE\u27e7');
+  assert.equal(titleOf({ type: 'date', attrs: { timestamp: '1700' } }), '\u27e6date:1700\u27e7');
+  assert.equal(titleOf({ type: 'emoji', attrs: { shortName: ':x:' } }), '\u27e6emoji::x:\u27e7');
+  assert.equal(titleOf({ type: 'inlineCard', attrs: { url: 'http://a' } }), '\u27e6card:http://a\u27e7');
+  assert.equal(titleOf({ type: 'inlineCard', attrs: {} }), '\u27e6card:\u27e7');
+});
+
+test('4.3 title of an unknown inline node without string type matches the paragraph rule', async () => {
+  assert.equal(titleOf({ type: 42 }), '\u27e6node:\u27e7');
+  assert.equal(titleOf({}), '\u27e6node:\u27e7');
+  assert.equal(titleOf({ type: 'weird' }), '\u27e6node:weird\u27e7');
+});
+
+test('4.3 title text equals the text a paragraph with the same nodes normalises to', async () => {
+  const nodes = [text('x\u200b'), { type: 7 }, { type: 'status', attrs: { text: 'S' } }, { type: 'hardBreak' }, text('y')];
+  const { normalise } = await import('../../src/engine/normalise.js');
+  const body = normalise({ path: [], title: '', level: 0, occurrence: 1, index: 0,
+    body: [{ type: 'paragraph', content: nodes }] });
+  assert.equal(titleOf(...nodes), body);
+});

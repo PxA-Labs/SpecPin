@@ -1,6 +1,8 @@
 // sectionise: split an ADF page into sections (contract docs/contracts/README.md, 4.1 to 4.5).
 // Pure function. No I/O, no Forge imports, never mutates its input, never throws on unknown nodes.
 
+import { inlineTitle } from './normalise.js';
+
 /**
  * One section of a page. Full field documentation: contract section 3.2.
  *
@@ -13,62 +15,15 @@
  * @property {Object[]} body
  */
 
-// ---- heading titles (4.3 says: "run through the same rules as a paragraph", section 5) ----
+// ---- heading titles ----
 //
-// NOTE: normalise.js owns the full section 5 rules. Titles only need the inline half,
-// so a small copy lives here to keep sectionise independent of that file. If section 5.2
-// or the inline table in 5.3 changes, change this copy too (see inlineText below).
-
-/** 5.2 step 1: clean one piece of text. */
-function cleanText(str) {
-  return str
-    .normalize('NFC')
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ') // control characters become spaces
-    .replace(/[​⁠﻿­]/g, '') // invisible characters are deleted
-    .replace(/[⟦⟧␞␟]/g, ''); // marker characters can never come from page text
-}
-
-/** 5.3.1: a missing attribute is '', numbers and booleans use String(), anything else is missing. */
-function attr(node, name) {
-  const v = node.attrs && typeof node.attrs === 'object' ? node.attrs[name] : undefined;
-  if (typeof v === 'string') return v;
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-  return '';
-}
-
-function marker(kind, value) {
-  return '⟦' + kind + ':' + cleanText(value) + '⟧';
-}
-
-/** 5.3 inline table: what one inline node contributes (no separator between nodes, 5.2 step 2). */
-function inlineText(node) {
-  if (!node || typeof node !== 'object') return '';
-  switch (node.type) {
-    case 'text': {
-      if (typeof node.text !== 'string') return '';
-      const struck = Array.isArray(node.marks) && node.marks.some((m) => m && m.type === 'strike');
-      return struck ? '' : cleanText(node.text); // 5.4: struck-through text counts as deleted
-    }
-    case 'hardBreak': return ' ';
-    case 'placeholder': return '';
-    case 'mention': return marker('mention', attr(node, 'id'));
-    case 'date': return marker('date', attr(node, 'timestamp'));
-    case 'status': return marker('status', attr(node, 'text'));
-    case 'emoji': return marker('emoji', attr(node, 'shortName'));
-    case 'inlineCard': return marker('card', attr(node, 'url'));
-    case 'inlineExtension': return marker('ext', attr(node, 'extensionType') + '/' + attr(node, 'extensionKey'));
-    case 'mediaInline': return '⟦media:⟧';
-    default: // 5.3.1: unknown inline node
-      if (typeof node.text === 'string') return cleanText(node.text);
-      if (Array.isArray(node.content)) return node.content.map(inlineText).join('');
-      return marker('node', String(node.type));
-  }
-}
+// 4.3: a title is read with the same inline rules as a paragraph (section 5). Those rules
+// live only in normalise.js (inlineTitle), so a rule change cannot split titles from bodies.
 
 /** 4.3: the title of a heading node, whitespace-collapsed and trimmed. '' if it has no text. */
 function headingTitle(node) {
   const content = Array.isArray(node.content) ? node.content : [];
-  return content.map(inlineText).join('').replace(/\s+/g, ' ').trim();
+  return inlineTitle(content);
 }
 
 // ---- structure ----
