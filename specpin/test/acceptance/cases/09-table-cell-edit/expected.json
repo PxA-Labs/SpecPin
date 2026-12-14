@@ -1,0 +1,16 @@
+{
+  "case": "09-table-cell-edit",
+  "description": "In the requirements table, the Priority cell of REQ-3 changes from 'Should' to 'Must'",
+  "edit": "In the requirements table, the Priority cell of REQ-3 changes from 'Should' to 'Must'.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "unchanged",
+    "P3": "changed"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-3"
+  ],
+  "reason": "The cell text is part of the Requirements section, so P3 changes. The other pinned sections have no table."
+}

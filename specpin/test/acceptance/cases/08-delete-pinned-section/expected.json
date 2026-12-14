@@ -1,0 +1,16 @@
+{
+  "case": "08-delete-pinned-section",
+  "description": "The whole Refunds section (heading, body and its Partial refunds sub-section) is deleted",
+  "edit": "The whole Refunds section (heading, body and its Partial refunds sub-section) is deleted.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "removed",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-2"
+  ],
+  "reason": "Nothing in the new page has the path or the content of P2, so it is removed and must flag. P1 and P3 are not touched."
+}

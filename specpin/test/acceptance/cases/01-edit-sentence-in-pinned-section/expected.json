@@ -1,0 +1,16 @@
+{
+  "case": "01-edit-sentence-in-pinned-section",
+  "edit": "In Checkout > Refunds, 'within 30 days of delivery' becomes 'within 14 days of delivery'.",
+  "description": "A real edit flags only the section it touches",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "changed",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-2"
+  ],
+  "reason": "The deadline in the Refunds body changed from 30 to 14, so only the pin on Refunds changes. The other two sections have the same words."
+}

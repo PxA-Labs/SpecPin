@@ -1,0 +1,14 @@
+{
+  "case": "03-whitespace-and-paragraph-breaks",
+  "edit": "Whitespace only: doubled and trailing spaces, an empty paragraph, a non-breaking space in '30 days', one Refunds paragraph split in two, and a hard break in the REQ-1 cell.",
+  "description": "Whitespace, empty blocks and paragraph breaks only (must not flag)",
+  "formattingOnly": true,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "unchanged",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [],
+  "reason": "All whitespace runs collapse to one space, empty blocks add nothing, and block strings are joined with one space, so the canonical text is unchanged."
+}
