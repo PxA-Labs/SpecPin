@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codegeist 2026 idea shortlist</title>
+<meta name="claude:search" content="A team brief for a hackathon entry. It lists three ranked app ideas for Atlassian's Forge platform, the recommended one, its weaknesses, the ideas that were dropped, and the jobs to do on day one. A single reading page with cards and tables. Also called an idea shortlist or project proposal summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column, 46rem; the recommended idea is the only filled card; amber is the flag colour the app itself uses. */
+:root{
+  --paper:#f4f6f9; --surface:#ffffff; --ink:#16233a; --muted:#566279; --line:#d5dbe5;
+  --accent:#b86a00; --accent-soft:#fdf0d8; --good:#1f7a4d; --bad:#a8322b;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161f; --surface:#182130; --ink:#e6ebf3; --muted:#9aa6ba; --line:#2c394d;
+    --accent:#f0a93b; --accent-soft:#33270f; --good:#5fc893; --bad:#f08a80; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161f; --surface:#182130; --ink:#e6ebf3; --muted:#9aa6ba; --line:#2c394d;
+  --accent:#f0a93b; --accent-soft:#33270f; --good:#5fc893; --bad:#f08a80; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.6}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem;display:flex;flex-direction:column;gap:2.5rem}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;font-weight:700}
+h2{font-size:1.4rem;font-weight:700}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:1rem}
+.lede{color:var(--muted);font-size:1.05rem}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.card.pick{border-color:var(--accent);border-left-width:5px;background:var(--accent-soft)}
+.rank{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.sub{color:var(--muted);font-size:.9rem}
+dl{margin:0;display:grid;grid-template-columns:7.5rem 1fr;gap:.4rem 1rem}
+dt{font-weight:600;font-size:.9rem;color:var(--muted)}
+dd{margin:0}
+ul,ol{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.45rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:30rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+.plus{color:var(--good);font-weight:600}
+.minus{color:var(--bad);font-weight:600}
+.note{border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}
+@media (max-width:30rem){
+  h1{font-size:1.7rem}
+  dl{grid-template-columns:1fr;gap:.1rem}
+  dd{margin-bottom:.5rem}
+}
+</style>
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:.9rem">
+    <h1>Codegeist 2026 idea shortlist</h1>
+    <p class="lede">Three ideas survived the research. The recommendation is to build SpecPin, a Jira and Confluence app that tells a developer when the spec they are building from has changed.</p>
+    <div class="meta">
+      <span><b>Deadline</b> 22 Dec, 12:00 pm Pacific (23 Dec, 1:30 am IST)</span>
+      <span><b>Researched</b> 14 Dec 2026</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>The three ideas</h2>
+
+    <div class="card pick">
+      <span class="rank">Rank 1 · Recommended</span>
+      <h3>SpecPin (working name)</h3>
+      <p class="sub">Category: Apps for Software Teams · Bonus track: Rovo agent</p>
+      <dl>
+        <dt>User</dt><dd>A developer or tester whose acceptance criteria live on a linked Confluence page.</dd>
+        <dt>Moment</dt><dd>The product owner edits that page mid-sprint, and the developer finds out at review or QA.</dd>
+        <dt>What it does</dt><dd>Each Jira issue records the page version and the sections it relies on. When the page changes, our own code compares it section by section and flags only the issues on a changed section, with before and after text and two buttons: Acknowledge and Re-pin. The page itself shows the author how many in-progress issues their edit affected.</dd>
+        <dt>Today</dt><dd>People watch the whole page and get notified of every edit, or watch nothing and find out late.</dd>
+        <dt>Demo</dt><dd>Edit one section of a page. One of three issues turns amber. A formatting-only edit flags nothing.</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="rank">Rank 2</span>
+      <h3>Told Under</h3>
+      <p class="sub">Category: Apps for Business Teams</p>
+      <dl>
+        <dt>User</dt><dd>A support team lead on a Jira Service Management desk.</dd>
+        <dt>Moment</dt><dd>A help article is corrected (a refund window, a wrong procedure) and the lead needs to know which customers were already sent the old text.</dd>
+        <dt>What it does</dt><dd>When an agent shares an article link with a customer, the app records the article version. When that section later changes, it lists the requests that were sent the old version.</dd>
+        <dt>Why second</dt><dd>Best story, but it needs three products, the install on an empty site is the hardest, and we found nobody asking for it.</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="rank">Rank 3</span>
+      <h3>Sample Sheet</h3>
+      <p class="sub">Category: Apps for Specialized Industries</p>
+      <dl>
+        <dt>User</dt><dd>An IT compliance or internal audit analyst.</dd>
+        <dt>Moment</dt><dd>Audit week, when a reviewer asks for the full history of 20 changes and the analyst spends days on screenshots.</dd>
+        <dt>What it does</dt><dd>Draws a repeatable sample of change tickets, runs fixed checks on each ticket's history, and writes the results to a Confluence page.</dd>
+        <dt>Why third</dt><dd>Buildable and needs only Jira, but nobody on the team knows audit work, and the logic is simple. It is our fallback if Confluence access fails.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why SpecPin, and where it is weak</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Judging criterion (20% each)</th><th>Strength</th><th>Weakness</th></tr></thead>
+        <tbody>
+          <tr><td>Technological Implementation</td><td><span class="plus">Strong.</span> The comparison is code we write, not an AI call. This criterion is also the first tie-breaker.</td><td>If formatting-only edits raise false flags, it is no better than a page notifier.</td></tr>
+          <tr><td>Design</td><td>Two small screens and one-click sample data for a judge's empty site.</td><td>Installs across both Jira and Confluence.</td></tr>
+          <tr><td>Potential Impact</td><td>A specific, recognisable moment.</td><td><span class="minus">Weak.</span> Evidence of demand is thin and we have interviewed nobody.</td></tr>
+          <tr><td>Innovation</td><td>Works on an ordinary Confluence page, at section level, and alerts only the affected person.</td><td><span class="minus">Narrow.</span> Similar apps exist for requirements kept inside Jira. Requirement Yogi is the closest rival.</td></tr>
+          <tr><td>Presentation</td><td>"One edit, one of three issues turns amber" is easy to film.</td><td>None specific.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">Simulated judges scored it 17 out of 25. That is an AI estimate, not a prediction. About 10,200 people are registered for 9 grand prizes and 24 bonus prizes.</p>
+  </section>
+
+  <section>
+    <h2>Day 1 jobs, one owner each</h2>
+    <ol>
+      <li><b>Test A.</b> One Forge app receives a Confluence "page updated" event and writes to a Jira issue.</li>
+      <li><b>Test B.</b> Fetch the body of an older version of a page in a stable format.</li>
+      <li><b>Rival check.</b> Start a Requirement Yogi trial and see whether a linked Jira issue gets flagged when a requirement changes.</li>
+      <li><b>Interviews.</b> Ask two or three people who have had a spec change under them. Real quotes are the cheapest way to raise the Impact score.</li>
+    </ol>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Result tonight</th><th>What we build</th></tr></thead>
+        <tbody>
+          <tr><td>Both tests pass</td><td>SpecPin as planned</td></tr>
+          <tr><td>Old page versions cannot be fetched</td><td>SpecPin, storing the section text ourselves</td></tr>
+          <tr><td>Events do not arrive, but polling works</td><td>SpecPin with a scheduled comparison and a "Check now" button</td></tr>
+          <tr><td>No Confluence access at all</td><td>Switch to Sample Sheet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Eight-day outline</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Day</th><th>Work</th></tr></thead>
+        <tbody>
+          <tr><td>1 (14 Dec)</td><td>Forge setup, the two tests, the rival check, and a list of 12 test edits with expected results</td></tr>
+          <tr><td>2</td><td>Section splitter with unit tests, pin storage, sample-data button</td></tr>
+          <tr><td>3</td><td>Page change to comparison to flag, working end to end</td></tr>
+          <tr><td>4</td><td>Before and after view, Acknowledge and Re-pin, the count on the Confluence page</td></tr>
+          <tr><td>5</td><td>Empty and error states. Feature freeze</td></tr>
+          <tr><td>6</td><td>Install on a second clean site from the written guide. Add the Rovo agent with one read-only action</td></tr>
+          <tr><td>7</td><td>An outsider installs and uses it, timed. Write the install guide</td></tr>
+          <tr><td>8 (21 Dec)</td><td>Record the video, write the Devpost text, submit</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ideas we dropped</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Idea</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td>Decision memory: warn when a new issue contradicts an old decision</td><td>Two entries in this year's field already do it, and the contradiction check needs an LLM</td></tr>
+          <tr><td>Release readiness gate</td><td>Crowded: several existing apps plus Jira's own release page</td></tr>
+          <tr><td>Capstone supervision for faculty guides</td><td>Too much to build in 8 days and no public evidence of demand</td></tr>
+          <tr><td>Per-student contribution scoring</td><td>Personal data about students, and activity counts are easy to game</td></tr>
+          <tr><td>Blast radius on the Teamwork Graph</td><td>The API is in preview and can return nothing on a fresh site</td></tr>
+          <tr><td>Stale copies: find where the old sentence still appears</td><td>Existing apps already do it</td></tr>
+          <tr><td>Policy basis for service requests</td><td>No evidence the problem exists</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bonus prizes</h2>
+    <ul>
+      <li><b>Target one:</b> a Rovo agent with a single read-only action. Half a day on day 6, no more.</li>
+      <li><b>Skip Marketplace:</b> the research found a Jira plus Confluence app can only be listed as paid.</li>
+      <li><b>Skip Teamwork Graph:</b> preview API, unreliable on a judge's fresh site.</li>
+    </ul>
+  </section>
+
+  <p class="note">How far to trust this: the ranking, scores and novelty checks came from AI research agents reading public web pages on 14 December 2026. No rival app was installed, nobody was interviewed and nothing has been built yet. This year's other entries are not public.</p>
+</main>
+</body>
+</html>
