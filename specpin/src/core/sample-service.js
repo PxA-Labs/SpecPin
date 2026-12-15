@@ -157,7 +157,7 @@ export async function createSample(ctx, deps) {
   if (indexes === null) throw new AppError('SAMPLE_CREATE_FAILED');
   const panel = await createPin(ctx, { pageId: page.id, pageVersion: page.version, sectionIndexes: indexes }, deps);
   return withResult(panel, {
-    action, pageVersion: page.version, checkedDirectly: false, check: null, flagged: 0, pinned: indexes.length,
+    action, pageVersion: page.version, checkedDirectly: false, check: null, flagged: 0, changed: 0, earlier: 0, pinned: indexes.length,
   });
 }
 
@@ -242,6 +242,10 @@ export async function applySampleStep(ctx, payload, deps) {
     checkedDirectly: true,
     check,
     flagged: sections.filter((s) => s.flagged && !s.acknowledged).length,
+    // What this edit did: sections whose change was first seen at this version.
+    changed: sections.filter((s) => s.flagged && !s.acknowledged && s.sinceVersion === newVersion).length,
+    // Sections still marked changed from an earlier edit (acknowledged or not).
+    earlier: sections.filter((s) => s.flagged && s.sinceVersion < newVersion).length,
     pinned: sections.length,
   });
 }

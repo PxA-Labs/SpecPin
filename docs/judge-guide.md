@@ -27,8 +27,10 @@ Button labels are those of the stage 4 contract, section 11. Check them against 
 2. Read the two sentences at the top. They say what a pin does. Click **Try it with a sample page**.
 3. SpecPin creates one Confluence page, "SpecPin sample: Checkout specification", as you. It pins the issue to two sections, **Refunds** and **Delivery**. The panel shows both as **Unchanged**.
 4. Click **Make a formatting-only edit**. The page gets a new version. Both sections stay **Unchanged**. The issue is not flagged.
-5. Click **Change a requirement**. The page gets a new version. **Refunds** shows **Changed**. **Delivery** stays **Unchanged**. The issue is flagged.
-6. Optional: click **Edit a section that is not pinned**. It edits a sentence under "Gift cards". Nothing is flagged.
+5. Click **Edit a section that is not pinned**. It edits a sentence under "Gift cards". The panel says "This edit changed no pinned section". The issue is still not flagged.
+6. Click **Change a requirement**. The page gets a new version. **Refunds** shows **Changed**. **Delivery** stays **Unchanged**. The issue is flagged.
+
+Run the steps in this order. The message after each step describes that edit. If an earlier edit already flagged a section, the message says so separately.
 
 After each step the panel says that SpecPin "checked it straight away, without waiting for the page event". That means the result came from a direct check that the button ran, not from the page-updated event.
 

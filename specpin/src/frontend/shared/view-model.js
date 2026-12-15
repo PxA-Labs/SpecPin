@@ -196,16 +196,25 @@ export function sampleResultText(result) {
     return { appearance: 'information', text: `Your sample page was used again. ${SAMPLE_PINNED} ${n}.` };
   }
   if (result.check === 'checked') {
-    if (result.flagged > 0) {
+    const head = `Version ${n} was published. ${DIRECT_CHECK}`;
+    const changed = Number(result.changed) || 0;
+    const earlier = Number(result.earlier) || 0;
+    const flagged = Number(result.flagged) || 0;
+    if (changed > 0) {
       return {
         appearance: 'warning',
-        text: `Version ${n} was published. ${DIRECT_CHECK} ${result.flagged} of ${result.pinned} pinned sections changed, so the issue is flagged.`,
+        text: `${head} ${changed} of ${result.pinned} pinned sections changed in this edit, so the issue is flagged.`,
       };
     }
-    return {
-      appearance: 'success',
-      text: `Version ${n} was published. ${DIRECT_CHECK} No pinned section changed, so the issue is not flagged.`,
-    };
+    // This edit changed nothing that is pinned. Say so first, then mention older flags.
+    let text = `${head} This edit changed no pinned section.`;
+    if (earlier > 0) {
+      const which = earlier === 1 ? 'One pinned section is' : `${earlier} pinned sections are`;
+      text += ` ${which} still marked changed from an earlier edit.`;
+    } else {
+      text += ' The issue is not flagged.';
+    }
+    return { appearance: flagged > 0 ? 'warning' : 'success', text };
   }
   if (result.check === 'page-behind') {
     return { appearance: 'warning', text: `Version ${n} was published, but Confluence has not served it yet. Click Check now in a few seconds.` };
