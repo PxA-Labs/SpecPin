@@ -1,0 +1,14 @@
+{
+  "case": "04-volatile-and-presentational-attributes",
+  "edit": "No visible text change: every localId replaced, table layout, width, colwidth and a header background changed, mention display name shortened, DRAFT status colour changed, and an inline comment added to 'within 30 days'.",
+  "description": "Volatile and presentational attributes only (must not flag)",
+  "formattingOnly": true,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "unchanged",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [],
+  "reason": "The engine reads only an allow-list of fields. The mention id, the status label and the text are unchanged, and every attribute that did change is outside the allow-list."
+}

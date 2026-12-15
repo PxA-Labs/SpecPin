@@ -1,0 +1,16 @@
+{
+  "case": "11-duplicate-headings-edit-second",
+  "description": "In the second 'Edge cases > Example', '31 days' becomes '45 days'",
+  "edit": "In the second 'Edge cases > Example', '31 days' becomes '45 days'. The first Example is untouched.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P3": "unchanged",
+    "P5": "unchanged",
+    "P6": "changed"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-6"
+  ],
+  "reason": "Two sections share one path and are told apart by occurrence. Only occurrence 2 has new text, so only P6 changes."
+}

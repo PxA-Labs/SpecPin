@@ -1,0 +1,19 @@
+{
+  "case": "07-move-section-under-another-heading",
+  "description": "The whole Refunds section (heading, body and its Partial refunds sub-section) is cut from under Checkout and pasted at the end of Rollout plan",
+  "edit": "The whole Refunds section (heading, body and its Partial refunds sub-section) is cut from under Checkout and pasted at the end of Rollout plan. Heading levels stay 2 and 3.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "moved",
+    "P3": "unchanged"
+  },
+  "newPaths": {
+    "P2": [
+      "Rollout plan",
+      "Refunds"
+    ]
+  },
+  "flaggedIssues": [],
+  "reason": "Pin P2 moved under Rollout plan with the same body, so its content hash is found under a new parent. The text under P1 and P3 did not change."
+}
