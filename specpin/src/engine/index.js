@@ -1,9 +1,7 @@
-// SpecPin comparison engine: public interface (STAGE 1 STUBS).
+// SpecPin comparison engine: public interface
 //
-// The contract is docs/contracts/README.md, section 3. Every function here
-// throws Error('not implemented') until stage 2. The acceptance runner in
-// specpin/test/acceptance/run.test.js relies on that exact message to tell
-// "engine not written yet" apart from a real bug.
+// The contract is docs/contracts/README.md, section 3. The implementations live in
+// sectionise.js, normalise.js and compare.js; this file re-exports them.
 //
 // Rules for this module (from the contract):
 // - Plain ES module syntax, like the rest of specpin/src.
@@ -11,14 +9,10 @@
 // - Functions never change their arguments.
 // - Functions never throw on an unknown ADF node type.
 
-/** Version of the normalisation rules in section 5. Add 1 whenever a rule changes. */
-export const NORMALISER_VERSION = 1;
 
 /** The five verdicts, in a fixed order. */
 export const VERDICTS = ['unchanged', 'changed', 'renamed', 'moved', 'removed'];
 
-/** SHA-256 of the empty string. The hash of a section with no meaning-bearing content. */
-export const EMPTY_HASH = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
 /**
  * One section of a page.
@@ -74,68 +68,6 @@ export const EMPTY_HASH = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca4959
  *   Hash of that section in `afterDoc`. null when removed.
  */
 
-/**
- * Split a page into sections.
- *
- * @param {Object} adfDoc  A parsed ADF document: { version: 1, type: 'doc', content: [...] }.
- * @returns {Section[]}    In document order. Never empty: element 0 is always the
- *                         introduction, even when it has no content.
- * @throws {TypeError}     If adfDoc is not an object with type 'doc' and an array `content`.
- */
-export function sectionise(adfDoc) {
-  throw new Error('not implemented');
-}
-
-/**
- * Reduce a section to its canonical text (contract section 5).
- * Reads only `section.body`. The section's own heading is not part of the result.
- *
- * @param {Section} section
- * @returns {string}  Canonical text. '' when the section has no meaning-bearing content.
- */
-export function normalise(section) {
-  throw new Error('not implemented');
-}
-
-/**
- * Hash a section.
- * Defined as: SHA-256 of the UTF-8 bytes of normalise(section), as 64 lowercase hex characters.
- *
- * @param {Section} section
- * @returns {string}
- */
-export function hashSection(section) {
-  throw new Error('not implemented');
-}
-
-/**
- * Decide, for each pinned section, what happened to it between two versions of a page.
- *
- * @param {Object|null} beforeDoc
- *   The page at the pinned version. May be null if every pin carries a `hash`.
- * @param {Object} afterDoc
- *   The page at the version being checked.
- * @param {PinnedSection[]} pinnedSections
- * @returns {PinVerdict[]}
- *   One entry per pinned section, in the same order as the input.
- * @throws {TypeError}  If afterDoc is not a valid doc, or beforeDoc is neither null nor a valid doc.
- * @throws {Error}      'pin not found in beforeDoc: <pinId>' if a pin has no `hash` and
- *                      its path and occurrence do not exist in beforeDoc (or beforeDoc is null).
- */
-export function comparePage(beforeDoc, afterDoc, pinnedSections) {
-  throw new Error('not implemented');
-}
-
-/**
- * A display label for a section. For logs and the UI only. Never parse it back.
- * ([], 1) -> '(Introduction)'
- * (['Checkout', 'Refunds'], 1) -> 'Checkout > Refunds'
- * (['Edge cases', 'Example'], 2) -> 'Edge cases > Example (2)'
- *
- * @param {string[]} path
- * @param {number} [occurrence=1]
- * @returns {string}
- */
-export function sectionKey(path, occurrence) {
-  throw new Error('not implemented');
-}
+export { NORMALISER_VERSION, EMPTY_HASH, normalise, hashSection } from './normalise.js';
+export { sectionise } from './sectionise.js';
+export { comparePage, sectionKey, MIN_MOVE_MATCH_LENGTH } from './compare.js';
