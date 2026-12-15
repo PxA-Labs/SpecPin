@@ -1,0 +1,36 @@
+{
+  "page": {
+    "id": "fixture-page-1",
+    "title": "Checkout specification",
+    "beforeVersion": 1,
+    "afterVersion": 2
+  },
+  "pins": [
+    {
+      "pinId": "P1",
+      "issueKey": "SPEC-1",
+      "path": [
+        "Checkout",
+        "Payment methods"
+      ],
+      "occurrence": 1
+    },
+    {
+      "pinId": "P2",
+      "issueKey": "SPEC-2",
+      "path": [
+        "Checkout",
+        "Refunds"
+      ],
+      "occurrence": 1
+    },
+    {
+      "pinId": "P3",
+      "issueKey": "SPEC-3",
+      "path": [
+        "Requirements"
+      ],
+      "occurrence": 1
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "case": "10-list-item-added",
+  "description": "In Payment methods, a fourth bullet 'Wallets' is added after 'Net banking'",
+  "edit": "In Payment methods, a fourth bullet 'Wallets' is added after 'Net banking'.",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "changed",
+    "P2": "unchanged",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [
+    "SPEC-1"
+  ],
+  "reason": "A new list item adds a word to the Payment methods section, so P1 changes. Other pins are unaffected."
+}

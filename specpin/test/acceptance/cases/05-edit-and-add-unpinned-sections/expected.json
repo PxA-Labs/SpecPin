@@ -1,0 +1,14 @@
+{
+  "case": "05-edit-and-add-unpinned-sections",
+  "edit": "Three edits outside every pin: '10 percent' becomes '25 percent' in Rollout plan, the Introduction sentence is shortened, and a new section 'Gift cards' is inserted between Payment methods and Refunds.",
+  "description": "Edits and a new section outside every pin",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "unchanged",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [],
+  "reason": "None of the pinned sections (Payment methods, Refunds, Requirements) has a word changed. The new level 2 section ends where the next heading starts and is matched by path, not position."
+}

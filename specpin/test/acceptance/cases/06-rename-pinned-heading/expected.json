@@ -1,0 +1,19 @@
+{
+  "case": "06-rename-pinned-heading",
+  "edit": "The heading 'Refunds' becomes 'Refunds and returns'. Nothing else changes.",
+  "description": "Pinned heading renamed, body untouched",
+  "formattingOnly": false,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "renamed",
+    "P3": "unchanged"
+  },
+  "newPaths": {
+    "P2": [
+      "Checkout",
+      "Refunds and returns"
+    ]
+  },
+  "flaggedIssues": [],
+  "reason": "The body under the heading is the same, so the baseline hash is found under the same parent with a new title."
+}

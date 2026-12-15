@@ -1,0 +1,14 @@
+{
+  "case": "02-bold-italic-colour-only",
+  "edit": "Marks only, no text change: bold 'must', italic 'UPI', underline and colour on '30 days', code on 'Request refund', centred first Refunds paragraph, bold table header cells.",
+  "description": "Formatting marks only (must not flag)",
+  "formattingOnly": true,
+  "verdicts": {
+    "P1": "unchanged",
+    "P2": "unchanged",
+    "P3": "unchanged"
+  },
+  "newPaths": {},
+  "flaggedIssues": [],
+  "reason": "Marks change how words look, not which words are there. Bolding 'must' splits one text node into three, and joining them with no separator gives the original words back."
+}
