@@ -48,6 +48,29 @@ The suite is the app's central claim made checkable. It was written and committe
 
 **Report misses.** Cases the app gets wrong are listed in the README and shown in the demo, not hidden. Known silent misses, such as a deleted section whose text appears elsewhere, are in contract 7.
 
+## Manual click-through (UI Kit)
+
+UI Kit screens cannot be unit-tested. The logic behind them (`src/frontend/shared/view-model.js`) is, in `test/app/ui/`. After each deploy to the development site, a person follows this list and notes any step that does not behave as written. Use two test accounts: one who can edit the issue and view the page, and one who can view the issue but not the page.
+
+1. **Pin.** Open a Jira issue, add the SpecPin panel. Paste a Confluence page address. Click "Load sections". Tick two sections. The count reads "2 of 20 selected". Click "Pin 2 sections". The banner reads "Pinned sections are unchanged" and both rows show "Unchanged".
+2. **Bad input.** Paste an address from another site: "That address is for another site." appears and "Load sections" is disabled. Paste plain words: the panel shows the page-address error and the form stays.
+3. **Edit a pinned section.** In Confluence, change a sentence in a pinned section and publish. Wait up to 3 minutes. Reload the issue: the banner reads "A pinned section changed" and that row shows a bold red "Changed". The other row is unchanged.
+4. **Check now.** If the flag has not appeared after 3 minutes, click "Check now". The flag appears.
+5. **Acknowledge.** Click "Acknowledge". The banner reads "Change acknowledged" and the lozenge reads "Changed (acknowledged)".
+6. **Edit again.** Edit the same section once more. After the check, the banner returns to "A pinned section changed".
+7. **Re-pin.** Click "Re-pin to current version". The banner reads "Pinned sections are unchanged".
+8. **Formatting only.** Make a word bold in a pinned section and publish. After 3 minutes and a reload, nothing is flagged.
+9. **Rename a heading.** Rename a pinned heading. The row shows "Renamed" and the line "Section renamed to ...  (pinned as ...)". The banner stays green.
+10. **Remove a section, then re-pin.** Delete a pinned section on the page. The row shows "Removed" and the banner turns red. Click "Re-pin to current version": an error says some sections no longer exist and lists them. Click "Change page or sections", choose again, pin.
+11. **Change page.** Click "Change page or sections", then "Cancel". The pinned view returns unchanged.
+12. **Remove pin.** Click "Remove pin". A warning asks to confirm. Click "Cancel", then "Remove pin" and "Remove". The pin form appears.
+13. **Byline.** On the Confluence page, open the SpecPin byline item. It reads "n issues pinned, m flagged" and lists the issue with a link, summary and state. A flagged issue lists the changed sections. On a page with no pins it reads "No Jira issue is pinned to this page."
+14. **Overview.** Open the SpecPin page from the Jira apps menu. A flagged issue is in the table. With none flagged it shows "No flagged issues".
+15. **No page access.** Sign in as the second account. Open the pinned issue. The panel shows "Confluence page <id>", the warning "The page was not found, or you cannot view it, so section names are hidden.", rows named "Section 1", "Section 2", and the flag state. "Acknowledge", "Re-pin to current version" and "Check now" are absent. "Remove pin" is present only if this account can edit the issue.
+16. **No edit permission.** As a user who cannot edit the issue, the panel shows no change buttons except "Check now".
+17. **First use by a new user.** Forge shows an "Allow access" prompt. After allowing, the panel loads.
+18. **Loading and error states.** With the browser set to offline, reload the panel: "SpecPin could not reach its backend. Try again." and a "Try again" button appear.
+
 ## What cannot be tested automatically
 
 - UI Kit rendering. Agents and unit tests cannot see the screen; a person must check each surface.
