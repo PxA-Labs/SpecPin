@@ -63,3 +63,14 @@ test('isPageId follows the id rule', () => {
   for (const ok of ['1', '98765', '9223372036854775807']) assert.equal(isPageId(ok), true);
   for (const bad of ['0', '012', '', 'a1', '1/../2', '12345678901234567890', 5, null]) assert.equal(isPageId(bad), false);
 });
+
+test('trashed and deleted pages are not-found; other statuses are readable (H9)', () => {
+  const base = { id: '7', title: 'T', version: { number: 2 }, body: { atlas_doc_format: { value: JSON.stringify({ type: 'doc', content: [] }) } } };
+  for (const withBody of [true, false]) {
+    assert.deepEqual(parsePageResponse({ ...base, status: 'trashed' }, withBody), { ok: false, reason: 'not-found' });
+    assert.deepEqual(parsePageResponse({ ...base, status: 'deleted' }, withBody), { ok: false, reason: 'not-found' });
+    for (const status of ['current', 'archived', 'historical', 'draft', undefined]) {
+      assert.equal(parsePageResponse({ ...base, status }, withBody).ok, true, String(status));
+    }
+  }
+});

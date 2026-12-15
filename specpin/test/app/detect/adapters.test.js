@@ -19,28 +19,33 @@ function fakeRequester(...answers) {
   return { calls, requestConfluence: next, requestJira: next };
 }
 
-test('confluence: asks for the version with the body, sends Accept', async () => {
+test('confluence: reads the page with the body, sends Accept', async () => {
   const r = fakeRequester({ status: 200, json: pageJson() });
-  const out = await createConfluenceClient(r).getPage('98765', { version: 8 });
+  const out = await createConfluenceClient(r).getPage('98765');
   assert.equal(out.ok, true);
   assert.deepEqual(out.page.doc, DOC);
-  assert.equal(r.calls[0].path, '/wiki/api/v2/pages/98765?body-format=atlas_doc_format&version=8');
+  assert.equal(r.calls[0].path, '/wiki/api/v2/pages/98765?body-format=atlas_doc_format');
   assert.deepEqual(r.calls[0].options, { headers: { Accept: 'application/json' } });
 });
 
-test('confluence: the three documented paths, plus version without body', async () => {
-  const r = fakeRequester(...Array(4).fill({ status: 200, json: pageJson() }));
+test('confluence: two routes only, with and without the body (H6)', async () => {
+  const r = fakeRequester(...Array(3).fill({ status: 200, json: pageJson() }));
   const c = createConfluenceClient(r);
   await c.getPage('7');
   await c.getPage('7', { withBody: false });
-  await c.getPage('7', { version: 3 });
-  await c.getPage('7', { version: 3, withBody: false });
+  await c.getPage('7', { version: 3 }); // The option is gone: it must be ignored, not turned into a route.
   assert.deepEqual(r.calls.map((x) => x.path), [
     '/wiki/api/v2/pages/7?body-format=atlas_doc_format',
     '/wiki/api/v2/pages/7',
-    '/wiki/api/v2/pages/7?body-format=atlas_doc_format&version=3',
-    '/wiki/api/v2/pages/7?version=3',
+    '/wiki/api/v2/pages/7?body-format=atlas_doc_format',
   ]);
+});
+
+test('confluence: a 200 answer for a trashed or deleted page is not-found (H9)', async () => {
+  const r = fakeRequester({ status: 200, json: pageJson({ status: 'trashed' }) }, { status: 200, json: pageJson({ status: 'deleted' }) });
+  const c = createConfluenceClient(r);
+  assert.deepEqual(await c.getPage('7'), { ok: false, reason: 'not-found', status: 200, retryAfterSeconds: null });
+  assert.deepEqual(await c.getPage('7', { withBody: false }), { ok: false, reason: 'not-found', status: 200, retryAfterSeconds: null });
 });
 
 test('confluence: maps 404, 403, 429 (Retry-After), 500', async () => {
@@ -59,11 +64,11 @@ test('confluence: 200 with unreadable body is bad-body; unparseable JSON too', a
   assert.equal((await c.getPage('7')).reason, 'bad-body');
 });
 
-test('confluence: a bad id or version makes no request', async () => {
+test('confluence: a bad id makes no request', async () => {
   const r = fakeRequester();
   const c = createConfluenceClient(r);
-  for (const [id, opts] of [['1/../2', {}], ['0', {}], ['7', { version: 0 }], ['7', { version: 1.5 }]]) {
-    assert.equal((await c.getPage(id, opts)).reason, 'error');
+  for (const id of ['1/../2', '0', 7, '']) {
+    assert.equal((await c.getPage(id)).reason, 'error');
   }
   assert.equal(r.calls.length, 0);
 });
@@ -124,4 +129,19 @@ test('jira getVisibleIssues: any failure makes Jira unavailable', async () => {
   const c = createJiraClient(r);
   assert.deepEqual(await c.getVisibleIssues(['1']), { available: false, issues: [] });
   assert.deepEqual(await c.getVisibleIssues(['1']), { available: false, issues: [] });
+});
+
+const consent = () => Object.assign(new Error('consent'), { name: 'NEEDS_AUTHENTICATION_ERR' });
+
+test('jira canEditIssue: a thrown error answers false, the consent error passes (H5)', async () => {
+  assert.equal(await createJiraClient(fakeRequester(new Error('boom'))).canEditIssue('5'), false);
+  assert.equal(await createJiraClient(fakeRequester({ status: 200, badJson: true })).canEditIssue('5'), false);
+  await assert.rejects(() => createJiraClient(fakeRequester(consent())).canEditIssue('5'), { name: 'NEEDS_AUTHENTICATION_ERR' });
+});
+
+test('jira getVisibleIssues: a throw makes Jira unavailable, the consent error passes (H5)', async () => {
+  const unavailable = { available: false, issues: [] };
+  assert.deepEqual(await createJiraClient(fakeRequester(new Error('boom'))).getVisibleIssues(['1']), unavailable);
+  assert.deepEqual(await createJiraClient(fakeRequester({ status: 200, badJson: true })).getVisibleIssues(['1']), unavailable);
+  await assert.rejects(() => createJiraClient(fakeRequester(consent())).getVisibleIssues(['1']), { name: 'NEEDS_AUTHENTICATION_ERR' });
 });

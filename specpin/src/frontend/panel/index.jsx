@@ -16,6 +16,7 @@ const App = () => {
   const [panel, setPanel] = useState(null);
   // True after "Change page or sections": show the form even though a pin exists.
   const [editing, setEditing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -27,6 +28,15 @@ const App = () => {
       setError(result.error);
       setStatus('error');
     }
+  }, []);
+
+  // Reload without the spinner: the pinned view stays mounted and keeps its messages.
+  // On failure nothing changes.
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    const result = await call('getPanel');
+    if (result.ok) setPanel(result.data);
+    setRefreshing(false);
   }, []);
 
   useEffect(() => {
@@ -65,7 +75,8 @@ const App = () => {
     <PinnedView
       panel={panel}
       onState={setPanel}
-      onReload={load}
+      onReload={refresh}
+      refreshing={refreshing}
       onChangePage={() => setEditing(true)}
     />
   );

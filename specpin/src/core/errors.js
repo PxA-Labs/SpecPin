@@ -19,6 +19,15 @@ export const ERROR_MESSAGES = {
   RATE_LIMITED: 'Confluence is busy. Try again in a minute.',
   UPSTREAM: 'Confluence or Jira did not answer. Try again.',
   INTERNAL: 'Something went wrong in SpecPin. Try again.',
+  SAMPLE_PIN_EXISTS: 'This issue already has a pin. Remove the pin first if you want to try the sample page.',
+  SAMPLE_NO_CONFLUENCE:
+    'SpecPin could not reach Confluence. Check that this site has Confluence and that SpecPin is installed in Confluence too.',
+  SAMPLE_NO_SPACE: 'SpecPin found no Confluence space where you can add a page. Create a space in Confluence, then try again.',
+  SAMPLE_CREATE_FAILED: 'Confluence did not accept the sample page. Try again, or pin a page of your own.',
+  SAMPLE_NOT_SAMPLE: 'This issue is not pinned to a SpecPin sample page. SpecPin only edits sample pages that it created.',
+  SAMPLE_EDITED: 'The sample page was edited outside SpecPin. This step replaces the page content.',
+  SAMPLE_CONFLICT: 'The sample page was edited at the same moment. Try again.',
+  SAMPLE_EDIT_REFUSED: 'Confluence did not accept the edit. You may not have permission to edit the sample page.',
 };
 
 /** An expected failure. `code` is one of the keys of ERROR_MESSAGES. */

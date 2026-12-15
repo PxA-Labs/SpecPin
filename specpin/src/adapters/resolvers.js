@@ -10,17 +10,20 @@ import Resolver from '@forge/resolver';
 import { AppError, ok, fail, checkOutcomeToError } from '../core/errors.js';
 import {
   readIssueContext, readPageContext, readUserContext,
-  validateEmpty, validateListSections, validateCreatePin, validateAcknowledge,
+  validateEmpty, validateListSections, validateCreatePin, validateAcknowledge, validateSampleStep,
 } from '../core/validate.js';
 import { createPinRepo } from '../core/pin-store.js';
 import {
   getPanelState, listSections, createPin, acknowledgePin, repin, unpin,
 } from '../core/pin-service.js';
 import { checkIssueNow } from '../core/page-check.js';
+import { createSample, applySampleStep } from '../core/sample-service.js';
+import { createSampleRepo } from '../core/sample-store.js';
 import { getPageSummary, listFlagged } from '../core/page-summary.js';
 import { createKvsStorage } from './kvs-storage.js';
 import { confluenceAsUser } from './confluence-client.js';
 import { jiraAsUser } from './jira-client.js';
+import { confluenceWriterAsUser } from './confluence-writer.js';
 
 const resolver = new Resolver();
 
@@ -48,11 +51,16 @@ function define(name, body) {
 
 /** Built inside each call, so `asUser()` belongs to that request. */
 function pinDeps() {
+  const kv = createKvsStorage();
   return {
-    pinRepo: createPinRepo(createKvsStorage()),
+    pinRepo: createPinRepo(kv),
+    sampleRepo: createSampleRepo(kv),
     confluence: confluenceAsUser(),
     jira: jiraAsUser(),
+    writer: confluenceWriterAsUser(),
     clock: { now: () => new Date() },
+    wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    log: (line) => console.log(line),
   };
 }
 
@@ -96,6 +104,16 @@ define('checkNow', async ({ payload, context }) => {
   const error = checkOutcomeToError(result);
   if (error) throw error;
   return getPanelState(ctx, deps);
+});
+
+define('createSample', ({ payload, context }) => {
+  validateEmpty(payload);
+  return createSample(readIssueContext(context), pinDeps());
+});
+
+define('sampleStep', ({ payload, context }) => {
+  const ctx = readIssueContext(context);
+  return applySampleStep(ctx, validateSampleStep(payload), pinDeps());
 });
 
 // ---- Confluence byline and Jira overview -------------------------------

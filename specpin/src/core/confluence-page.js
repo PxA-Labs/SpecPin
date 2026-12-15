@@ -20,11 +20,15 @@ export function isPageId(value) {
  *
  * @param {Object} json
  * @param {boolean} withBody
- * @returns {{ ok: true, page: Object } | { ok: false, reason: 'bad-body' }}
+ * A page whose status is 'trashed' or 'deleted' counts as gone: the API does not say whether such a
+ * page answers 404 or 200 (H9), so both are covered. Other statuses are readable.
+ *
+ * @returns {{ ok: true, page: Object } | { ok: false, reason: 'bad-body' | 'not-found' }}
  */
 export function parsePageResponse(json, withBody) {
   const BAD = { ok: false, reason: 'bad-body' };
   if (json === null || typeof json !== 'object') return BAD;
+  if (json.status === 'trashed' || json.status === 'deleted') return { ok: false, reason: 'not-found' };
   const version = json.version?.number;
   const hasId = (typeof json.id === 'string' && json.id !== '') || Number.isInteger(json.id);
   if (!hasId || !Number.isInteger(version)) return BAD;

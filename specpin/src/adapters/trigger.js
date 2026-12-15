@@ -6,33 +6,62 @@
 
 import { getAppContext } from '@forge/api';
 import { InvocationError, InvocationErrorCode } from '@forge/events';
-import { handlePageUpdated } from '../core/page-check.js';
+import { handlePageUpdated, retriesUsedUp } from '../core/page-check.js';
 import { createPinRepo } from '../core/pin-store.js';
 import { createKvsStorage } from './kvs-storage.js';
 import { confluenceAsApp } from './confluence-client.js';
 
-/**
- * Forge calls this for every avi:confluence:updated:page event.
- * @param {Object} event
- * @returns {Promise<InvocationError|undefined>}
- */
-export async function onPageUpdated(event) {
-  const appContext = getAppContext();
-  const summary = await handlePageUpdated(event, {
+/** Build what the trigger needs. getAppContext is optional extra data, so a failure there is not fatal. */
+function buildDeps() {
+  const deps = {
     pinRepo: createPinRepo(createKvsStorage()),
     confluence: confluenceAsApp(), // As the app: the trigger has no user.
     clock: { now: () => new Date() },
     log: (line) => console.log(line),
-    remainingMs: () => appContext.invocationRemainingTimeInMillis(),
-    devDiagnostics: appContext.environmentType === 'DEVELOPMENT',
-  });
-  if (summary.outcome === 'retry') {
-    // A retry is requested by RETURNING this object, not by throwing it.
-    return new InvocationError({
-      retryAfter: summary.retryAfterSeconds ?? 60,
-      retryReason: InvocationErrorCode.FUNCTION_RETRY_REQUEST,
-      retryData: { pageId: summary.pageId },
-    });
+  };
+  try {
+    const appContext = getAppContext();
+    deps.remainingMs = () => appContext.invocationRemainingTimeInMillis();
+    deps.devDiagnostics = appContext.environmentType === 'DEVELOPMENT';
+  } catch {
+    // Leave both out. They are optional.
   }
-  return undefined;
+  return deps;
+}
+
+function retryRequest(seconds, pageId) {
+  // A retry is requested by RETURNING this object, not by throwing it.
+  return new InvocationError({
+    retryAfter: seconds ?? 60,
+    retryReason: InvocationErrorCode.FUNCTION_RETRY_REQUEST,
+    retryData: { pageId },
+  });
+}
+
+/** The error name when it is plain, else 'Error'. Never the message: it can hold page text. */
+function safeName(error) {
+  const name = error?.name;
+  return typeof name === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(name) ? name : 'Error';
+}
+
+/**
+ * The trigger body. Never throws. The collaborators are passed in so a test can make set-up fail.
+ * @param {Object} event
+ * @param {{ buildDeps: Function, handle: Function, log?: (line: string) => void }} parts
+ * @returns {Promise<InvocationError|undefined>}
+ */
+export async function runTrigger(event, { buildDeps: build, handle, log = (line) => console.error(line) }) {
+  try {
+    const summary = await handle(event, build());
+    return summary.outcome === 'retry' ? retryRequest(summary.retryAfterSeconds, summary.pageId) : undefined;
+  } catch (error) {
+    log(`[specpin] trigger-error ${JSON.stringify({ name: safeName(error) })}`);
+    // A throw in set-up is most likely a platform hiccup. Ask for another try while one is left.
+    return retriesUsedUp(event) ? undefined : retryRequest(60, null);
+  }
+}
+
+/** Forge calls this for every avi:confluence:updated:page event. */
+export function onPageUpdated(event) {
+  return runTrigger(event, { buildDeps, handle: handlePageUpdated });
 }
