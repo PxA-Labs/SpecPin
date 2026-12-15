@@ -1,21 +1,31 @@
 modules:
   jira:issuePanel:
-    - key: specpin-hello-world-issue-panel
-      resource: main
+    - key: specpin-issue-panel
+      resource: panel
       resolver:
         function: resolver
       render: native
       title: SpecPin
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-  # Temporary: a full page under the Apps menu, easier to find than the issue panel.
+  # A flagged-issues overview under the Apps menu. The first thing to cut if time runs out.
   jira:globalPage:
-    - key: specpin-checks-page
-      resource: main
+    - key: specpin-overview-page
+      resource: overview
       resolver:
         function: resolver
       render: native
       title: SpecPin
-  # Day-1 test: receive Confluence page updates in the same app as the Jira panel.
+  # Lists the Jira issues pinned to the page being viewed.
+  confluence:contentBylineItem:
+    - key: specpin-page-byline
+      resource: byline
+      resolver:
+        function: resolver
+      render: native
+      title: SpecPin
+      tooltip: Jira issues pinned to this page
+  # No `filter` here: ignoreSelf does not work for Confluence events, so the handler
+  # checks event.selfGenerated itself.
   trigger:
     - key: specpin-page-updated
       function: on-page-updated
@@ -25,19 +35,24 @@ modules:
     - key: resolver
       handler: index.handler
     - key: on-page-updated
-      handler: spike.onPageUpdated
+      handler: index.onPageUpdated
 resources:
-  - key: main
-    path: src/frontend/index.jsx
+  - key: panel
+    path: src/frontend/panel/index.jsx
+  - key: byline
+    path: src/frontend/byline/index.jsx
+  - key: overview
+    path: src/frontend/overview/index.jsx
 permissions:
   scopes:
-    # Needed to receive Confluence page events.
+    # Receive the avi:confluence:updated:page event.
     - read:confluence-content.summary
-    # Needed to read a page (and its older versions) through the v2 REST API.
+    # GET /wiki/api/v2/pages/{id}, as the user (resolvers) and as the app (trigger).
     - read:page:confluence
-    # Needed to search issues and to write an issue property.
+    # GET /rest/api/3/mypermissions and POST /rest/api/3/issue/bulkfetch, as the user.
     - read:jira-work
-    - write:jira-work
+    # Every @forge/kvs call (pins, checks and the page index).
+    - storage:app
 app:
   runtime:
     name: nodejs24.x
