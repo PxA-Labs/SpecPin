@@ -8,7 +8,7 @@ import { createSample, applySampleStep } from '../../src/core/sample-service.js'
 import { getPanelState, acknowledgePin, unpin } from '../../src/core/pin-service.js';
 import { getAgentFacts, readAgentRequest } from '../../src/core/agent-facts.js';
 import { handlePageUpdated } from '../../src/core/page-check.js';
-import { stateBanner } from '../../src/frontend/shared/view-model.js';
+import { stateBanner, AGENT } from '../../src/frontend/shared/view-model.js';
 import { AppError } from '../../src/core/errors.js';
 import { setup, createFakeJira } from './sample/fakes.js';
 import { makeEvent } from './detect/fakes.js';
@@ -49,7 +49,7 @@ test('judge path: empty panel, sample, formatting, requirement, acknowledge, rem
   assert.equal(bold.pin.state, 'current');
   assert.equal(bold.pin.trust, 'verified');
   assert.equal(bold.page.currentVersion, 2);
-  assert.equal(stateBanner(bold.pin, bold.page).appearance, 'success');
+  assert.equal(stateBanner(bold.pin, bold.page, true).appearance, 'success');
 
   // Step 3: a changed requirement. Only the Refunds section is flagged.
   const req = await applySampleStep(ctx, { step: 'requirement', overwrite: false }, deps);
@@ -58,13 +58,13 @@ test('judge path: empty panel, sample, formatting, requirement, acknowledge, rem
   assert.deepEqual(verdicts(req), { Refunds: 'changed', Delivery: 'unchanged' });
   assert.equal(req.pin.sections.find((s) => s.label === 'Refunds').flagged, true);
   assert.equal(req.pin.sections.find((s) => s.label === 'Delivery').flagged, false);
-  assert.equal(stateBanner(req.pin, req.page).appearance, 'error');
+  assert.equal(stateBanner(req.pin, req.page, true).appearance, 'error');
 
   // Acknowledge: the flag goes away, the verdict stays.
   const ack = await acknowledgePin(ctx, { seenVersion: req.pin.lastCheckedVersion }, deps);
   assert.equal(ack.pin.state, 'acknowledged');
   assert.equal(ack.pin.sections.find((s) => s.label === 'Refunds').acknowledged, true);
-  assert.equal(stateBanner(ack.pin, ack.page).appearance, 'information');
+  assert.equal(stateBanner(ack.pin, ack.page, true).appearance, 'information');
 
   // Remove: the pin goes. The page and its record stay, so the next click reuses the page.
   const removed = await unpin(ctx, deps);
@@ -113,7 +113,7 @@ test('trashed page: the panel and the agent both say they cannot confirm', async
   site.trashPage(made.page.id);
   const panel = await getPanelState(ctx, deps);
   assert.equal(panel.pin.trust, 'page-gone');
-  assert.equal(stateBanner(panel.pin, panel.page).appearance, 'warning');
+  assert.equal(stateBanner(panel.pin, panel.page, true).appearance, 'warning');
   const facts = await getAgentFacts({ issueRef: 'SPEC-2' }, agentDeps(env, { 'SPEC-2': { id: ctx.issueId, key: 'SPEC-2' } }));
   assert.equal(facts.status, 'pinned');
   assert.equal(facts.pin.overall, 'not-confirmed');
@@ -194,4 +194,8 @@ test('wiring: manifest, index.js and resolvers name the same things, and add not
   for (const name of ['createSample', 'sampleStep']) assert.ok(resolvers.includes(`'${name}'`), name);
   // The action function in the manifest is the one the agent module exports.
   assert.ok(manifest.includes('handler: index.agentPinStatus'));
+  // The agent button in the panel opens the agent the manifest declares (stage-4.md 14.5 step 7).
+  assert.ok(manifest.includes(`key: ${AGENT.key}`));
+  assert.ok(manifest.includes(`name: ${AGENT.name}`));
+  assert.ok(manifest.includes(AGENT.prompt));
 });
