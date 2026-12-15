@@ -5,11 +5,11 @@
 | Level | What it covers | How it runs | State |
 |---|---|---|---|
 | Fixture checks | The 12 case folders are well formed and agree with the contract | `npm test` in `specpin/` | Written, passing |
-| Unit tests | Section splitter, normaliser, comparison and matching, plus the list in contract 8.7 | `npm test` in `specpin/`, no Forge needed | Not written yet (stage 2) |
-| Acceptance suite | 12 page edits with the expected verdicts and flagged issues | Unit-level, driven from fixture pages | Runner written, `todo` until the engine exists |
-| Integration checks | Event delivery, REST calls, storage, on a real site | `forge deploy`, then `forge logs` | Two day-1 checks passed |
-| Manual click-through | Issue panel, byline item, first-run flow | A person on the development site | Not started |
-| Clean-install test | Install from the written guide on a second empty site | A person who did not write the code | Not started |
+| Unit tests | Section splitter, normaliser, comparison and matching, plus the list in contract 8.7 | `npm test` in `specpin/`, no Forge needed | Written |
+| Acceptance suite | 12 page edits with the expected verdicts and flagged issues | Unit-level, driven from fixture pages | Passing: 12 of 12 |
+| Integration checks | Event delivery, REST calls, storage, on a real site | `forge deploy`, then `forge logs` | The stage 3 loop was verified on the development site on 15 Dec 2026. Stage 4 features not yet run |
+| Manual click-through | Issue panel, byline item, first-run flow | A person on the development site | Stage 3 loop checked by the team. Items 19 to 28 below not yet run |
+| Clean-install test | Install from [`judge-guide.md`](judge-guide.md) on a second empty site | A person who did not write the code | Not started |
 
 ## The acceptance suite
 
@@ -44,7 +44,7 @@ The suite is the app's central claim made checkable. It was written and committe
 
 **Pass line** (contract 8.5): at least 10 of 12 cases correct, and no flag on any formatting-only edit (02, 03, 04). The scorecard test decides the exit code. A single miss is printed but does not fail the run by itself. Below the line the app is no better than a page notifier.
 
-**Running it:** from `specpin/`, `npm test`. While the engine is a stub, the acceptance cases are `todo` and the run is green. `SPECPIN_STRICT=1 npm test` turns that off and fails until the engine passes. A partly built engine always fails.
+**Running it:** from `specpin/`, `npm test`. `SPECPIN_STRICT=1 npm test` fails if an acceptance case is still `todo`. Use it before every pull request.
 
 **Report misses.** Cases the app gets wrong are listed in the README and shown in the demo, not hidden. Known silent misses, such as a deleted section whose text appears elsewhere, are in contract 7.
 
@@ -70,6 +70,19 @@ UI Kit screens cannot be unit-tested. The logic behind them (`src/frontend/share
 16. **No edit permission.** As a user who cannot edit the issue, the panel shows no change buttons except "Check now".
 17. **First use by a new user.** Forge shows an "Allow access" prompt. After allowing, the panel loads.
 18. **Loading and error states.** With the browser set to offline, reload the panel: "SpecPin could not reach its backend. Try again." and a "Try again" button appear.
+
+**Stage 4 additions.** Items 19 to 28 are written, not yet run on a real site. Button labels come from [`contracts/stage-4.md`](contracts/stage-4.md) section 11. Use the same two accounts.
+
+19. **Empty panel, as an editor.** On an issue with no pin, the panel shows two sentences about pins, then "Try it with a sample page", then "Pin a page of your own".
+20. **Empty panel, as a viewer.** As the account that cannot edit the issue, the panel shows the two sentences and "You need edit permission on this issue to pin it." No text field, no "Load sections", no sample button.
+21. **Sample button.** Click "Try it with a sample page". A page "SpecPin sample: Checkout specification" exists in Confluence. The panel shows a "Sample" lozenge and two sections, "Refunds" and "Delivery", both "Unchanged".
+22. **The three steps.** Click each step and read the text after it. "Make a formatting-only edit": new version, no flag. "Edit a section that is not pinned": no flag. "Change a requirement": "Refunds" "Changed", "Delivery" "Unchanged", the issue flagged. Each result text says "checked it straight away, without waiting for the page event".
+23. **A hand edit, then a step.** Edit the sample page in Confluence and publish. Click a step. A warning says the page was edited. Click "Replace and continue": the step goes through.
+24. **A second issue.** On another issue, click "Try it with a sample page". The text says the sample page was used again, and no second page is created.
+25. **A trashed sample page.** Move the sample page to the trash in Confluence. Reload the issue. The banner is yellow, no row shows a green "Unchanged", and the page line explains that the page was not found. Remove the pin, then click "Try it with a sample page": a new page is made.
+26. **A stale view message.** Open the same issue in two tabs. Change the pin in one. Act in the other. The message that the view is out of date stays on screen after the reload.
+27. **The agent button.** With Rovo on, the pinned view shows "Ask the SpecPin agent", and a click opens the chat. Without Rovo the button is not shown.
+28. **The agent's answers.** Ask the agent on an issue with a changed pin, an unchanged pin and no pin, and as a user who cannot view the page. Each answer matches what the panel shows. The agent does not give a hash, an account id or a time.
 
 ## What cannot be tested automatically
 

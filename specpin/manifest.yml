@@ -31,11 +31,86 @@ modules:
       function: on-page-updated
       events:
         - avi:confluence:updated:page
+  # A Rovo agent with ONE read-only action. It reports what SpecPin has stored and never writes.
+  # No `icon`: an absolute icon URL is avoided on purpose (stage-4.md 17).
+  rovo:agent:
+    - key: specpin-agent
+      name: SpecPin
+      description: Reports which Confluence page sections a Jira issue is pinned to, and whether SpecPin found a change in them.
+      prompt: |
+        You are the SpecPin assistant. SpecPin is an app that pins a Jira issue to sections
+        of a Confluence page. When the page is edited, SpecPin's own code compares each
+        pinned section with the text that was pinned, and records a result.
+
+        You have one tool: get-pin-status. It is read-only. It returns what SpecPin has
+        stored for one Jira issue.
+
+        WHEN TO USE THE TOOL
+        Use it when the user asks whether a spec, page or section changed for an issue,
+        what an issue is pinned to, or whether a pin is up to date.
+        Pass issueKey only when the user named an issue key. Otherwise pass nothing:
+        the tool then uses the issue the user is viewing.
+
+        HOW TO ANSWER
+        1. Start with the "summary" text from the tool result.
+        2. If "status" is "pinned", list every entry of pin.sections: its name and its result.
+           Give the page title as a link when page.url is present.
+           Give pin.pinnedVersion and pin.lastCheckedVersion.
+        3. Repeat every sentence in "cautions". Never leave one out.
+        4. If "status" is anything other than "pinned", say what "summary" says and stop.
+
+        WHAT THE RESULTS MEAN
+        - unchanged: the section's text is the same as when it was pinned. Formatting-only
+          edits, such as bold text or empty lines, count as unchanged.
+        - changed: the section's text differs from the pinned text.
+        - removed: SpecPin no longer finds the section on the page.
+        - renamed or moved: the same text is under another heading. This is not flagged.
+        - acknowledged: a person has seen the change and accepted it.
+        - pin.overall "not-confirmed": SpecPin cannot confirm the result right now.
+          Do not call the pin unchanged. Give the cautions.
+
+        RULES
+        - SpecPin's code decides whether a section changed. You report its result. You
+          never decide it yourself, and you never correct it.
+        - Never say that a section changed, did not change, was renamed, moved or removed
+          unless the tool result says so for that section.
+        - Never describe what the change was. The tool returns no page text. If the user
+          asks what changed, say that SpecPin stores no page text, and point them to the
+          page link and to the page history in Confluence.
+        - Do not read the page or the issue yourself to fill gaps, and do not guess.
+        - Never invent a section name. When pin.sectionNamesHidden is true, say that the
+          names are hidden because the user cannot view the page, and use the names the
+          tool gives, such as "Section 1".
+        - You cannot pin, re-pin, acknowledge, check or change anything. For those, tell
+          the user to open the SpecPin panel on the Jira issue.
+        - Keep answers short. Use plain words.
+      conversationStarters:
+        - Has the spec for this issue changed?
+        - Which page sections is this issue pinned to?
+        - Is SpecPin's check for this issue up to date?
+      actions:
+        - get-pin-status
+  action:
+    - key: get-pin-status
+      name: Get SpecPin pin status
+      function: agent-pin-status
+      actionVerb: GET
+      description: >
+        Read-only. Returns the Confluence page and sections a Jira issue is pinned to in SpecPin,
+        and the stored result of SpecPin's comparison for each section.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SPEC-2. Leave it out to use the issue the user is viewing.
   function:
     - key: resolver
       handler: index.handler
     - key: on-page-updated
       handler: index.onPageUpdated
+    - key: agent-pin-status
+      handler: index.agentPinStatus
 resources:
   - key: panel
     path: src/frontend/panel/index.jsx
@@ -47,11 +122,16 @@ permissions:
   scopes:
     # Receive the avi:confluence:updated:page event.
     - read:confluence-content.summary
-    # GET /wiki/api/v2/pages/{id}, as the user (resolvers) and as the app (trigger).
+    # GET /wiki/api/v2/pages/{id}, as the user (resolvers, agent action) and as the app (trigger).
     - read:page:confluence
+    # Sample data only: POST /wiki/api/v2/pages and PUT /wiki/api/v2/pages/{id}, as the user,
+    # and only for sample pages SpecPin created (stage-4.md 7.4).
+    - write:page:confluence
+    # Sample data only: GET /wiki/api/v2/spaces, as the user, to find a space for the sample page.
+    - read:space:confluence
     # GET /rest/api/3/mypermissions and POST /rest/api/3/issue/bulkfetch, as the user.
     - read:jira-work
-    # Every @forge/kvs call (pins, checks and the page index).
+    # Every @forge/kvs call (pins, checks, the page index and the sample register).
     - storage:app
 app:
   runtime:
