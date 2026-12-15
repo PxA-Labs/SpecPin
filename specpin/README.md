@@ -11,16 +11,20 @@ The Forge app itself. Project documentation lives in the repository root and in 
 | Path | Contents |
 |---|---|
 | `manifest.yml` | Modules, scopes and product compatibility |
-| `src/index.js` | Entry point that exports the function handlers |
-| `src/resolvers/` | Backend functions called from the UI |
-| `src/frontend/` | UI Kit components |
-| `src/spike.js` | Temporary day-1 check code; to be removed |
+| `src/index.js` | Entry point that exports the two function handlers |
+| `src/engine/` | The comparison engine. Finished; do not edit |
+| `src/core/` | Plain JavaScript app logic. No Forge imports. Tested with fakes |
+| `src/adapters/` | The only files that import `@forge/*`: storage, Confluence and Jira clients, resolvers, trigger |
+| `src/frontend/` | UI Kit screens: `panel/`, `byline/`, `overview/`, `shared/` |
+| `test/unit/`, `test/app/`, `test/acceptance/` | Engine unit tests and the integration test; app slice tests; the 12 acceptance cases |
 | `AGENTS.md` | Forge's own guidance for AI coding assistants working in this folder |
 
 ## Commands
 
 ```sh
 npm install
+SPECPIN_STRICT=1 npm test
+npm run lint
 forge lint
 forge deploy -e development
 forge logs -e development --since 15m
