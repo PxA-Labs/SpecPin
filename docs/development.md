@@ -71,9 +71,9 @@ Run all Forge commands from `specpin/`.
 | Read logs | `forge logs -e development --since 15m` |
 | List installations | `forge install list` |
 
-### First deploy
+### First deploy of stage 3 (done)
 
-Nothing in `specpin/` has run on Forge yet. The manifest adds the scope `storage:app` and removes `write:jira-work`, so `forge lint` reports (verbatim): `This deployment triggers a major version upgrade in the default environment because: Change due to scope modification` (rule `MAJOR_VERSION_RULE`). That is expected. A person on the team, not an agent, should:
+The stage 3 app was deployed and verified on the team's development site on 15 December 2026. The notes below are from that first deploy. The manifest added the scope `storage:app` and removes `write:jira-work`, so `forge lint` reports (verbatim): `This deployment triggers a major version upgrade in the default environment because: Change due to scope modification` (rule `MAJOR_VERSION_RULE`). That is expected. A person on the team, not an agent, should:
 
 1. Run `forge lint` and `forge deploy -e development`.
 2. Run `forge install --upgrade -e development` for Jira, then again for Confluence.
@@ -81,6 +81,17 @@ Nothing in `specpin/` has run on Forge yet. The manifest adds the scope `storage
 4. Re-add the SpecPin panel to test issues: the module keys were renamed (`specpin-hello-world-issue-panel` to `specpin-issue-panel`), so panels added earlier are tied to the old key.
 
 In the `development` environment the trigger writes an `[specpin] adf-inventory` log line for each checked page. It lists node and attribute names only, never page text. Compare it with section 5.3 of the engine contract.
+
+### First deploy of stage 4
+
+Not done yet. Stage 4 adds two scopes (`write:page:confluence`, `read:space:confluence`) and a Rovo agent, so the deploy is another major version and `forge install --upgrade -e development` is needed in **both** Jira and Confluence. A person on the team, not an agent, runs it. Do not run `forge deploy` to production before checks 1 and 2.
+
+1. `forge lint`. Expect no error, no warning and one approval notice about the major version upgrade.
+2. `forge deploy -e development`. Read the eligibility line it prints, then run `forge eligibility -e development`. **If the app is no longer eligible for "Runs on Atlassian", stop.** The agent is the cheapest thing to remove ([`contracts/stage-4.md`](contracts/stage-4.md) check 1).
+3. Install the upgrade in both products.
+4. Run the other checks in section 15 of [`contracts/stage-4.md`](contracts/stage-4.md) and the click-through items 19 to 28 in [`testing.md`](testing.md).
+
+The sample step buttons make an edit and then check the page directly, so the result does not depend on when the page event arrives. Whether an edit made by SpecPin as a user counts as `selfGenerated` is not known: check the `page-check` log line after a step.
 
 ### Working on the screens
 

@@ -2,6 +2,7 @@
 // `context` is trusted (Forge builds it). `payload` comes from the browser and is not.
 import { AppError } from './errors.js';
 import { MAX_SECTIONS } from './pin-model.js';
+import { SAMPLE_STEPS } from './sample-doc.js';
 
 const ID_RE = /^[1-9][0-9]{0,18}$/;
 const ISSUE_KEY_RE = /^[A-Za-z][A-Za-z0-9_]*-[0-9]+$/;
@@ -129,6 +130,16 @@ export function validateCreatePin(payload) {
 export function validateAcknowledge(payload) {
   checkShape(payload, ['seenVersion']);
   return { seenVersion: checkVersion(payload.seenVersion, 'seenVersion') };
+}
+
+/** @returns {{ step: string, overwrite: boolean }} */
+export function validateSampleStep(payload) {
+  checkShape(payload, ['step', 'overwrite']);
+  if (typeof payload.step !== 'string' || !SAMPLE_STEPS.includes(payload.step)) {
+    throw new AppError('VALIDATION', { field: 'step' });
+  }
+  if (typeof payload.overwrite !== 'boolean') throw new AppError('VALIDATION', { field: 'overwrite' });
+  return { step: payload.step, overwrite: payload.overwrite };
 }
 
 /** For resolvers that take no payload: `{}` or undefined. */

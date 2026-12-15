@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (stage 3): the app is written and unit-tested, but it has not been deployed or run on a real Atlassian site.** The comparison engine and the app code pass `SPECPIN_STRICT=1 npm test` on fakes. Whatever needs a real site is listed under [Not yet verified on a real site](#not-yet-verified-on-a-real-site) and in section 18 of [`contracts/stage-3-app.md`](contracts/stage-3-app.md). Update this document when the design changes.
+> **Status (stage 4 in progress):** the stage 3 app (pins, page-updated trigger, issue panel, byline, overview) was deployed to the team's development site and its loop was verified there on 15 December 2026 (see [Verified so far](#verified-so-far)). Stage 4 adds sample data, a Rovo agent and hardening. That code is written, **not yet run on a real site**, and is listed in the table below as such. The engine passes 12 of 12 acceptance cases. [`contracts/stage-4.md`](contracts/stage-4.md) governs stage 4. Update this document when the design changes.
 
 ## Goals
 
@@ -16,7 +16,7 @@
 
 ## Components
 
-What is built in `specpin/` as of stage 3. The stage 3 spec, [`contracts/stage-3-app.md`](contracts/stage-3-app.md), governs the details.
+What is in `specpin/`. Rows marked *stage 4* are written, not yet run on a real site. [`contracts/stage-3-app.md`](contracts/stage-3-app.md) and [`contracts/stage-4.md`](contracts/stage-4.md) govern the details.
 
 | Component | Forge module | Files | Responsibility |
 |---|---|---|---|
@@ -30,7 +30,8 @@ What is built in `specpin/` as of stage 3. The stage 3 spec, [`contracts/stage-3
 | Comparison engine | none (no Forge imports) | `src/engine/` | Split a page into sections, normalise text, compare two versions. Finished and merged |
 | Forge adapters | n/a | `src/adapters/` | The only files that import `@forge/*`: storage (`kvs`), Confluence client, Jira client, trigger, resolvers |
 | Pin store | Forge key-value storage (`@forge/kvs`, scope `storage:app`) | `src/adapters/kvs-storage.js` | See [Storage](#storage) |
-| Agent action | `rovo:agent` with one `action` (read-only) | not built | Return an issue's pin state to a Rovo agent |
+| Agent action (stage 4) | `rovo:agent` with one `action` (read-only) | `src/adapters/agent-action.js`, `src/core/agent-facts.js` | Return the facts the panel shows for an issue to a Rovo agent. The comparison stays in code. Not yet run on a real site, and the manifest entry belongs to the integrator |
+| Sample data (stage 4) | none (resolvers and plain JavaScript) | `src/core/sample-*.js`, `src/core/confluence-write.js`, `src/adapters/confluence-writer.js` | Create one Confluence page as the user, pin the issue to two sections, edit the page in three guided steps and check straight after each. Not yet run on a real site |
 
 ### Layers
 
@@ -48,8 +49,9 @@ Confluence event  ---------> adapters/trigger.js    --> core/* --> engine/*
 |---|---|---|
 | Resolvers reading Confluence or Jira | The user (`api.asUser()`) | Confluence and Jira then apply that user's permissions. A user who cannot open a page sees the pin's state but no heading titles |
 | The trigger reading a page | The app (`api.asApp()`) | No user is present |
+| Creating and editing the sample page (stage 4) | The user (`api.asUser()`) | Confluence then applies that user's permissions. The app edits only pages recorded in its `sample:` register, and it has no delete call |
 
-The app writes nothing to Jira or Confluence. It has no `webtrigger`, no external fetch permission and no remote backend, so it keeps "Runs on Atlassian" eligibility.
+In stage 3 the app wrote nothing to Jira or Confluence. In stage 4 it writes the sample page as the user, and for that needs the scopes `write:page:confluence` and `read:space:confluence`. It has no `webtrigger`, no external fetch permission and no remote backend, so it keeps "Runs on Atlassian" eligibility.
 
 ## Comparison engine
 
@@ -72,6 +74,7 @@ Defined in [`docs/contracts/data-model.md`](contracts/data-model.md) and, for st
 | `pin:<issueId>` | The baseline: page, pinned version, section paths and hashes, acknowledgement | User actions only: pin, re-pin, acknowledge |
 | `check:<issueId>` | What the last check saw: per-section verdict, current hash, version | Checks only: the trigger and Check now |
 | `page:<pageId>:<issueId>` | Index entry, so the trigger can find the pins of a page with one prefix listing | Pin and unpin, in the same transaction as `pin:` |
+| `sample:<pageId>` (stage 4) | Says that SpecPin created this page: page id, space id, creator, variant, last written version | The sample use cases only. Not yet run on a real site |
 
 **Why two records per pin.** Plain key-value storage has no conditional write, so a handler and a user acting at the same moment could overwrite each other. Splitting the record by writer removes the two worst cases by construction: a check cannot overwrite a baseline or an acknowledgement, and cannot bring a deleted pin back. `state` and `changedInVersion` are not stored; they are computed when read. A check is used only when its `pinnedAt` matches the pin's, so a check computed against an old baseline is ignored after a re-pin.
 
@@ -92,6 +95,8 @@ Storing hashes instead of page text keeps page content out of app storage. The o
 
 ## Known limits of the approach
 
+- **A trashed or deleted page sends SpecPin no event.** Those events need the extra scope `write:confluence-content`, which the app does not request. The stored result stays as it was. In stage 4 the panel reads the page when opened and shows a warning, not green, if it cannot be read (written, not yet run on a real site). The overview lists flagged issues only, so an unflagged pin on a trashed page shows nowhere until someone opens that issue.
+
 - A section that is both renamed and edited is reported as `removed` (contract 7.1). It flags, but the message is wrong.
 - A deleted section whose exact text exists elsewhere is reported as `moved` and does not flag (contract 7.14).
 - Pages with no headings are one section, the introduction, so a pin there behaves like "watch the page" minus formatting noise.
@@ -101,23 +106,22 @@ Storing hashes instead of page text keeps page content out of app storage. The o
 
 ## Verified so far
 
-Run on the team's development site on 15 December 2026 with the day-1 test code (since deleted):
+**On the team's development site, 15 December 2026** (reported by the team; stage 3 app, version 3.1.0):
 
-- The app received `avi:confluence:updated:page` with `updateTrigger: edit_page` and `selfGenerated: false`.
-- `GET /wiki/api/v2/pages/{id}?version=N&body-format=...` returned distinct bodies for version 1 and version 2 in both `storage` and `atlas_doc_format`.
-- The same handler wrote an issue property with `PUT /rest/api/3/issue/{key}/properties/{propertyKey}` (HTTP 201). The stage 3 app no longer writes to Jira.
+- Key-value data written from the Jira panel is readable in the Confluence event trigger.
+- `api.asUser().requestConfluence` works from a Jira panel resolver. `api.asUser().requestJira` works from the Confluence byline resolver.
+- The loop works on a real page: an edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag. Re-pin, Check now and Acknowledge work. Events arrive within seconds.
+- The deployed version 3.1.0 is eligible for "Runs on Atlassian". A scope change triggers a major version upgrade, which is acceptable now.
+- `avi:confluence:updated:page` carries `selfGenerated`. The `ignoreSelf` filter does not work for Confluence events, so the handler ignores `selfGenerated` events itself.
 
-Verified offline (on fakes, no Atlassian site): the engine passes 12 of 12 acceptance cases, and `test/unit/integration.test.js` runs pin, formatting-only edit (no flag), real edit (right pin flagged), acknowledge and re-pin through the real pin, detection and engine code.
+**Earlier, with the day-1 test code (since deleted):** the app received `avi:confluence:updated:page` with `updateTrigger: edit_page` and `selfGenerated: false`. `GET /wiki/api/v2/pages/{id}?version=N&body-format=...` returned distinct bodies for versions 1 and 2. The test code wrote an issue property (HTTP 201). The app no longer writes to Jira.
+
+**Offline, on fakes:** the engine passes 12 of 12 acceptance cases, and the integration test runs pin, formatting-only edit (no flag), real edit (right pin flagged), acknowledge and re-pin through the real code.
 
 ## Not yet verified on a real site
 
-The stage 3 app has **not been deployed, installed or run**. Nothing below is known to work until the team has done the first deploy and the checks in section 18 of [`contracts/stage-3-app.md`](contracts/stage-3-app.md). The first three can each stop the design.
-
-1. Data written to key-value storage from a Jira module is readable in the function run by a Confluence event (one app, two products).
-2. `api.asUser().requestConfluence` works inside a Jira issue panel resolver, and `api.asUser().requestJira` inside the Confluence byline resolver.
-3. The consent prompt ("Allow access") appears and the panel recovers after it.
-4. The bundle builds: `.js` extensions in relative imports, `node:crypto`, `@forge/kvs` on `nodejs24.x`. (The modules do load under plain Node, apart from `@forge/resolver`'s default import, which needs the Forge bundler's interop.)
-5. `body.atlas_doc_format.value` arrives as a string, and real pages contain only node types the engine knows (the `adf-inventory` log line, development only, reports this).
-6. The real time limit of the trigger function, and whether KVS reads see writes at once.
-7. The scope change (`storage:app` added, `write:jira-work` removed) is a major version: deploying needs `forge install --upgrade` in both Jira and Confluence.
-8. The UI Kit screens have never been rendered. They cannot be unit-tested, so only their pure helper (`shared/view-model.js`) has tests. The click-through list is in [testing.md](testing.md).
+- The stage 4 code: the sample page, the guided steps, the agent, and the new hardening. Section 15 of [`contracts/stage-4.md`](contracts/stage-4.md) lists the checks the team must run on its first deploy.
+- That the app stays eligible for "Runs on Atlassian" with the stage 4 manifest (Rovo modules and two new scopes). Eligibility was verified for version 3.1.0 only.
+- Whether `selfGenerated` is true for an edit that SpecPin makes as a user.
+- A clean install on a second, empty site.
+- The UI Kit screens cannot be unit-tested. Only their pure helper (`shared/view-model.js`) has tests. The click-through list is in [testing.md](testing.md).

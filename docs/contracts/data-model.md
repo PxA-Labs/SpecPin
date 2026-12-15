@@ -1,6 +1,6 @@
 # SpecPin data model
 
-> **Status:** proposed in stage 1. Nothing here is built. Stage 3 builds it.
+> **Status:** stage 3 built this and it runs on the team's development site (verified 15 December 2026, see section 9). **[`stage-3-app.md`](stage-3-app.md) section 5 is the reference for what is stored.** Where this document and that one differ, that one wins. This document keeps the reasons. Stage 4 adds one key, `sample:` (section 3.1), which is written, not yet run on a real site.
 > **Parent:** this expands section 10 of [`README.md`](README.md). If the two disagree, fix one of them in the same pull request.
 > **Builds on:** ADR 0004 (store hashes, not page text). That ADR is still "Proposed".
 
@@ -25,7 +25,7 @@ Two different lookups is the main design pressure. A store that is easy to read 
 
 ## 3. Where the data lives
 
-**Decision:** the pin record is stored in the Forge Key-Value Store (KVS). It is the only source of truth.
+**Decision:** pin data is stored in the Forge Key-Value Store (KVS) through `@forge/kvs` with the scope `storage:app`. It is the only source of truth. As built, one pin is **two records, split by who writes them** (section 3.1), not the one record that stages 1 and 2 proposed.
 
 **Why not a Jira issue property?** An issue property is easy to read by issue. It is hard to read by page, because that needs a Jira search. Anyone who can edit the issue can also overwrite it through the REST API, and a pin baseline should not be editable that way. Its value is also capped at 32,768 characters (section 8). See README section 10.2 for the full table of options.
 
@@ -35,28 +35,42 @@ A small copy of the state in an issue property is still possible later (README o
 
 ### 3.1 Keys
 
-| Key | Value | Used by |
+As built in stage 3:
+
+| Key | Value | Written by | Used by |
+|---|---|---|---|
+| `pin:<issueId>` | The baseline: page, pinned version, section paths and hashes, acknowledgement | User actions only: pin, re-pin, acknowledge | Issue panel, trigger |
+| `check:<issueId>` | What the last check saw: per-section verdict, current hash, `path`, `occurrence`, version, last error | Checks only: the trigger and Check now | Issue panel, byline, overview |
+| `page:<pageId>:<issueId>` | `{ "issueId": "<issueId>" }` | Pin and unpin, in the same transaction as `pin:` | Trigger and byline, with `listByPrefix('page:<pageId>:')` |
+
+Planned in stage 4 ([`stage-4.md`](stage-4.md) section 5), written, not yet run on a real site:
+
+| Key | Value | Written by |
 |---|---|---|
-| `pin:<issueId>` | The pin record (section 4) | Issue panel, handler |
-| `page:<pageId>:<issueId>` | `{ "issueId": "<issueId>" }` | Handler and byline, using a query with `beginsWith("page:<pageId>:")` |
+| `sample:<pageId>` | A record that says SpecPin created this page: page id, space id, creator account id, time, which variant of the sample page was written last, last written version | The sample use cases only |
 
 Example keys for issue id `10042` pinned to page id `98765`:
 
 ```text
 pin:10042
+check:10042
 page:98765:10042
 ```
+
+**Why two records per pin.** Plain KVS has no conditional write (see [`stage-3-app.md`](stage-3-app.md) 5.3). With one record, the check handler and a user action could overwrite each other. With two, a check cannot overwrite a baseline or an acknowledgement and cannot bring a deleted pin back. `state` and `changedInVersion` are **not stored**: they are computed when the two records are read (`mergeView`). A check counts only when its `pinnedAt` equals the pin's, so a check made against an old baseline is ignored after a re-pin. This is the second fix that section 9 of the earlier version of this document proposed.
 
 Rules, each with its reason:
 
 - **Use the numeric issue id, not the issue key.** A key like `SPEC-2` changes when an issue moves to another project. The id does not. The record keeps `issueKey` for display only.
 - **One small index entry per page-and-issue pair.** Do not keep one list of issues per page. A shared list needs read, change, write. Two people pinning at the same moment would lose one update. Separate keys cannot collide.
-- **Create: write `page:` first, then `pin:`.** If the second write fails, we have an index entry that points at nothing. That is harmless. The handler already ignores an index entry whose pin record is missing or has a different `pageId`. The reverse order is dangerous. A pin with no `page:` entry shows as pinned in the panel, but the handler never finds it, so a change is missed silently. That is the worst failure in this design. Use a KVS transaction (2 operations, well inside the limit) if the transaction API fits. We did not verify its API (section 9).
+- **Create: write `page:` first, then `pin:`.** If the second write fails, we have an index entry that points at nothing. That is harmless. The handler already ignores an index entry whose pin record is missing or has a different `pageId`. The reverse order is dangerous. A pin with no `page:` entry shows as pinned in the panel, but the handler never finds it, so a change is missed silently. That is the worst failure in this design. As built, pin and unpin use a KVS transaction (`pin:` and `page:` together), so the two writes succeed or fail as one. `check:` is written separately, by checks only.
 - **Delete both keys together** when an issue is unpinned. Delete `pin:` first, then `page:`. If the second delete fails, only a dangling index entry is left, and the handler ignores it. Deleting `page:` first could leave a visible pin that is never checked.
 - **Keys use only letters, digits and `:`.** That is inside the KVS key rule.
 - **One page per issue.** Several pages would change the first key to `pin:<issueId>:<pageId>`. That is README open question 6. Decide before stage 3.
 
 ## 4. The pin record
+
+> **As built.** The shape below is the *merged view* that the panel sees. It is not what is stored. Stored: `PinRecord` (baseline and acknowledgement fields) and `CheckRecord` (verdicts, current hashes, `path`, `occurrence`, `lastCheckedVersion`). The merge is `mergeView` in `src/core/pin-model.js`. Field meanings below still hold. Exact stored shapes: [`stage-3-app.md`](stage-3-app.md) 5.4 and 5.5.
 
 ### 4.1 Shape
 
@@ -197,6 +211,8 @@ Two keys are written: `pin:10042` (above) and `page:98765:10042` with value `{ "
 
 ## 5. Lifecycle
 
+> **As built.** The steps below say "write `pin:<issueId>`" for a check. In the built app a check writes `check:<issueId>` and a user action writes `pin:<issueId>`, and `state` is computed on read (section 3.1). The transitions and the reasons are as written. Where a step differs in detail, [`stage-3-app.md`](stage-3-app.md) wins.
+
 ```mermaid
 stateDiagram-v2
     [*] --> current: Pin created
@@ -290,6 +306,14 @@ If `normaliserVersion` in a record differs from the engine's `NORMALISER_VERSION
 
 If the old version is gone or the section is not found, set `state = "changed"` with a note that the baseline could not be rebuilt, and ask the person to re-pin. Do not guess.
 
+### 6.1 A trashed or deleted page (stage 4, H9)
+
+SpecPin subscribes to `avi:confluence:updated:page` only. Trashing or deleting a page sends other events. Those need the extra scope `write:confluence-content`, which the team has not approved and the app does not request. So when a pinned page is trashed or deleted, **nothing tells SpecPin** and the stored result stays as it was.
+
+What stage 4 does, written, not yet run on a real site: when the issue panel reads the page as the user and the page is trashed or deleted, the panel shows a warning and no green "Unchanged" instead of the old result. Confluence's API does not say whether a trashed page answers 404 or 200 with `status: "trashed"`, so both are treated as "not found".
+
+Not covered: the overview lists flagged issues only, so an unflagged pin on a trashed page shows nowhere until someone opens that issue. The byline cannot help, because the page is gone.
+
 ## 7. What is never stored
 
 - Page bodies or section text. The only page text we keep is heading titles inside paths.
@@ -322,9 +346,13 @@ Checked against official pages on 15 December 2026. Read the "Source" column bef
 
 **Operation budget for one page edit** that touches `K` pinned issues: 1 query for the page index (more if over one page of results), `K` reads, up to `K` writes. The 10KB rounding means each record read or write counts as 1 request while under 10 KB. At `K = 50` that is about 100 of the 4000 per-minute reads and writes. Edits arrive in bursts, so a very popular page could use up a minute's budget. We do not know what happens at the limit beyond the `TOO_MANY_REQUESTS` error on transactions, so the handler must be safe to run again.
 
-## 9. Unverified
+## 9. Verified and unverified
 
-Nothing below was confirmed. Treat each as an assumption.
+**Verified by the team on its development site, 15 December 2026** (stage 3 app, version 3.1.0): KVS data written from the Jira panel is readable in the Confluence event trigger; the loop works on a real page (an edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag; Re-pin, Check now and Acknowledge work; events arrive within seconds). This also shows that the `@forge/kvs` calls, the `storage:app` scope and the `page:` prefix listing work as the app uses them.
+
+**Resolved by design in stage 3:** the race on the pin record (the last bullet below). Plain KVS has no conditional write, so the record was split by writer (section 3.1).
+
+**Still unverified.** The list below is from stage 1 and is kept as written. Items that the verified loop above covers in practice (the KVS API, the `storage:app` scope, a write being visible to a prefix query) are no longer open for the app as used, but the team has not checked the limits themselves (query page size, transaction unit, behaviour at the per-installation limits).
 
 - The **exact KVS API**: how to write a transaction, how to read a key, the exact `query().where(...)` call. I read the limits page and the query page only. The package name `@forge/kvs` comes from the query page's examples.
 - Whether the **manifest** needs a `storage:app` scope for KVS. I did not read it.
