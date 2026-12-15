@@ -1,6 +1,6 @@
 # Judge guide
 
-> **State of this guide.** It describes the stage 4 design in [`contracts/stage-4.md`](contracts/stage-4.md). The sample page, the three step buttons and the agent are **written, not yet run on a real site**, and the button labels below come from that contract. The team has not yet confirmed the install steps on a second site. Parts that depend on this are marked. What the team verified on its own development site on 15 December 2026 is listed in [section 8](#8-what-the-team-has-verified).
+> **State of this guide.** It describes the stage 4 design in [`contracts/stage-4.md`](contracts/stage-4.md). The sample page, the three step buttons and the agent were **run once on the team's development site on 16 December 2026 (one issue, one account)** and gave the expected results. The team has not yet confirmed the install steps on a second site. Parts that depend on this are marked. What the team verified on its own development site on 15 December 2026 is listed in [section 8](#8-what-the-team-has-verified).
 
 SpecPin is a Forge app. You pin a Jira issue to sections of a Confluence page. When the page is edited, SpecPin flags the issue only if the meaning of a pinned section changed.
 
@@ -23,7 +23,7 @@ The exact screens are not yet confirmed on a second site. The team fills in this
 
 Button labels are those of the stage 4 contract, section 11. Check them against the app you see.
 
-1. Open any Jira issue. Open the **SpecPin** panel.
+1. Open any Jira issue. Under the issue title, click the **View app actions** button and choose **SpecPin**. The SpecPin panel appears on the issue.
 2. Read the two sentences at the top. They say what a pin does. Click **Try it with a sample page**.
 3. SpecPin creates one Confluence page, "SpecPin sample: Checkout specification", as you. It pins the issue to two sections, **Refunds** and **Delivery**. The panel shows both as **Unchanged**.
 4. Click **Make a formatting-only edit**. The page gets a new version. Both sections stay **Unchanged**. The issue is not flagged.
@@ -70,7 +70,7 @@ Every result comes from the real path. The page is written to Confluence, read b
 
 **The overview.** The SpecPin page under the Jira Apps menu lists flagged issues across the site.
 
-**The agent.** In Rovo chat, the SpecPin agent has one read-only action. It returns the same facts the panel shows. It does not decide anything: the comparison is done by code. The panel has an **Ask the SpecPin agent** button when Rovo is on. Written, not yet run on a real site.
+**The agent.** In Rovo chat, the SpecPin agent has one read-only action. It returns the same facts the panel shows. It does not decide anything: the comparison is done by code. The panel has an **Ask the SpecPin agent** button when Rovo is on. Run once on the team's development site on 16 Dec 2026: the agent called the action and reported the same result as the panel.
 
 ## 5. Try it on your own page
 

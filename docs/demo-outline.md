@@ -2,7 +2,7 @@
 
 An outline of facts to show in a video of 3 to 5 minutes. It is not a script. The team writes its own narration and submission text.
 
-State of the features: the sample steps and the agent are written, not yet run on a real site ([`contracts/stage-4.md`](contracts/stage-4.md)). Do not show a fact in the video that you have not seen work.
+State of the features: the sample steps and the agent were run once on the team's development site on 16 December 2026 (one issue, one account) ([`contracts/stage-4.md`](contracts/stage-4.md)). Do not show a fact in the video that you have not seen work.
 
 Criteria are from [`hackathon/judging-rubric.md`](hackathon/judging-rubric.md).
 

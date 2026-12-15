@@ -6,7 +6,7 @@ SpecPin is an Atlassian Forge app for Jira and Confluence. It records which vers
 
 Built for [Codegeist 2026](https://codegeist2026.devpost.com) in the *Apps for Software Teams* category.
 
-> **Status: stage 4 in progress.** The app of stages 1 to 3 (comparison engine, pins, page-update detection, issue panel, byline item, overview page) is merged. Its main loop was run on the team's development site on 15 December 2026. Sample data and the Rovo agent are written, not yet run on a real site. See [Status](#status).
+> **Status: stage 4 in progress.** The app of stages 1 to 3 (comparison engine, pins, page-update detection, issue panel, byline item, overview page) is merged. Its main loop was run on the team's development site on 15 December 2026. Sample data and the Rovo agent were run once on the team's development site on 16 December 2026 (one issue, one account). Not yet tried on a second, empty site. See [Status](#status).
 
 ## The problem
 
@@ -35,10 +35,10 @@ See [docs/architecture.md](docs/architecture.md) for the design and its known li
 | Pin storage, page-update detection, issue panel | Run on the team's development site on 15 Dec 2026: edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag, Re-pin, Check now and Acknowledge work |
 | Confluence byline item, overview page | Written and unit-tested. The team verified that the byline resolver can call Jira as the user. The screens themselves are not reported as checked |
 | App version 3.1.0 eligible for "Runs on Atlassian" | Verified by the team, 15 Dec 2026 |
-| Sample page and guided steps (one-click demo data) | Written, not yet run on a real site |
-| Rovo agent with one read-only action | Written, not yet run on a real site |
+| Sample page and guided steps (one-click demo data) | Run on the development site, 16 Dec 2026: no flag on the formatting-only and unpinned edits, flag on Refunds only for the requirement change |
+| Rovo agent with one read-only action | Run on the development site, 16 Dec 2026: reported the same result as the panel |
 | Hardening from the stage 3 review | Written and unit-tested, not yet run on a real site. This includes the panel: trust-aware banner and rows (no green "Unchanged" unless the pin is verified), viewers see no pin form, and Reload keeps the view |
-| Stage 4 screens: sample offer, sample guide, agent button | Written. Their text and decisions are unit-tested in `view-model.js`. The `.jsx` screens themselves are not unit-testable and not yet run on a real site |
+| Stage 4 screens: sample offer, sample guide, agent button | Written. Their text and decisions are unit-tested in `view-model.js`. The `.jsx` screens are not unit-testable; the sample offer, sample guide and agent button were used once on the development site, 16 Dec 2026 |
 | Eligibility for "Runs on Atlassian" with the stage 4 manifest | Not checked |
 | Before and after text view | Planned, not built |
 | Clean install on a second, empty site | Not done |
