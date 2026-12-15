@@ -39,6 +39,8 @@ const MIN_REMAINING_MS = 4000;
 const MAX_PLATFORM_RETRIES = 4;
 /** Default wait before a retry, in seconds. */
 const DEFAULT_RETRY_SECONDS = 60;
+/** Wait before re-reading a page that is older than the event says (11.4). */
+const PAGE_BEHIND_RETRY_SECONDS = 30;
 /** The platform accepts retryAfter up to 900 seconds (F11). */
 const MAX_RETRY_SECONDS = 900;
 
@@ -141,13 +143,31 @@ async function runPageUpdated(event, deps, state) {
   summary.version = page.version;
   const stillDue = due.filter((view) => page.version > view.lastCheckedVersion);
   summary.skipped += due.length - stillDue.length;
-  if (stillDue.length === 0) return { ...summary, outcome: 'up-to-date' };
 
-  // Step 6. Development only: log the shape of a real page.
-  if (deps.devDiagnostics) logInventory(deps, pageId, page.version, page.doc);
+  // Steps 6 to 8 for whatever the page we got can answer, even when it is older than the event.
+  let outcome2 = { ...summary, outcome: 'up-to-date' };
+  if (stillDue.length > 0) {
+    // Step 6. Development only: log the shape of a real page.
+    if (deps.devDiagnostics) logInventory(deps, pageId, page.version, page.doc);
+    outcome2 = await checkDueViews(stillDue, page, page.version, deps, summary);
+  }
 
-  // Steps 7 and 8.
-  return checkDueViews(stillDue, page, page.version, deps, summary);
+  // Step 5b. The event says version N exists, but Confluence served an older one. Reporting
+  // success would leave N unchecked and silent. Do not trust a stale read: ask for a retry.
+  if (page.version < version && outcome2.outcome !== 'retry') return handlePageBehindEvent(version, event, deps, outcome2);
+  return outcome2;
+}
+
+/** The page we read is older than the event (11.4). Retry, or leave a warning on the last try. */
+async function handlePageBehindEvent(version, event, deps, summary) {
+  if (!retriesUsedUp(event)) {
+    return { ...summary, outcome: 'retry', reason: 'page-behind-event', retryAfterSeconds: PAGE_BEHIND_RETRY_SECONDS };
+  }
+  // Re-read the views: the checks just saved are newer than the ones in memory, and an error
+  // record built from an old view would overwrite them.
+  const { views } = await deps.pinRepo.listViewsForPage(summary.pageId);
+  const behind = views.filter((view) => !view.needsRepin && view.lastCheckedVersion < version);
+  return saveErrorChecks('PAGE_FETCH_FAILED', behind, version, deps, summary);
 }
 
 /** Step 5 failure rows of 11.4. */
