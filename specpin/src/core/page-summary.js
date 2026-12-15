@@ -2,6 +2,7 @@
 // Plain module: the pin repository and the Jira client arrive as parameters.
 
 import { sectionKey } from '../engine/index.js';
+import { displayLabel } from './display.js';
 
 const STATE_ORDER = { changed: 0, acknowledged: 1, current: 2 };
 
@@ -37,7 +38,7 @@ function summaryEntry(view, issue) {
     issueKey: issue.key, // From Jira, not from storage: storage only holds display text from pin time.
     summary: issue.summary,
     state: view.state,
-    flaggedSections: view.sections.filter((s) => s.flagged && !s.acknowledged).map((s) => sectionKey(s.path, s.occurrence)),
+    flaggedSections: view.sections.filter((s) => s.flagged && !s.acknowledged).map((s) => displayLabel(sectionKey(s.path, s.occurrence))),
     lastCheckedVersion: view.lastCheckedVersion,
   };
 }

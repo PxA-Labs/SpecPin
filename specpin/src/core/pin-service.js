@@ -2,6 +2,7 @@
 // Every function takes the trusted context first and the dependencies last. `confluence`
 // and `jira` are the as-user clients, so Confluence and Jira apply the user's permissions.
 import { sectionise, hashSection, EMPTY_HASH, comparePage, sectionKey } from '../engine/index.js';
+import { displayLabel } from './display.js';
 import { AppError } from './errors.js';
 import { parsePageRef } from './validate.js';
 import { MAX_SECTIONS, buildPinRecord, buildAcknowledgedPin, toEngineInput } from './pin-model.js';
@@ -62,7 +63,7 @@ function sectionNote(section, redacted) {
 function toPanelSection(s, index, redacted) {
   return {
     pinId: s.pinId,
-    label: redacted ? `Section ${index + 1}` : sectionKey(s.path, s.occurrence),
+    label: redacted ? `Section ${index + 1}` : displayLabel(sectionKey(s.path, s.occurrence)),
     pinnedLabel: redacted ? `Section ${index + 1}` : sectionKey(s.pinnedPath, s.pinnedOccurrence),
     verdict: s.verdict,
     flagged: s.flagged,
@@ -140,7 +141,7 @@ export async function listSections(ctx, payload, deps) {
     page: { id: page.id, title: page.title, version: page.version, url: page.url },
     sections: sections.slice(0, MAX_LISTED_SECTIONS).map((s) => ({
       index: s.index,
-      label: sectionKey(s.path, s.occurrence),
+      label: displayLabel(sectionKey(s.path, s.occurrence)),
       level: s.level,
       isEmpty: hashSection(s) === EMPTY_HASH,
     })),
@@ -228,7 +229,7 @@ export async function repin(ctx, deps) {
   const gone = view.sections.filter((s) => byId.get(s.pinId).verdict === 'removed');
   if (gone.length > 0) {
     // The user can read the page, so labels may be shown (contract 9.5).
-    throw new AppError('SECTION_GONE', { missing: gone.map((s) => sectionKey(s.path, s.occurrence)) });
+    throw new AppError('SECTION_GONE', { missing: gone.map((s) => displayLabel(sectionKey(s.path, s.occurrence))) });
   }
   const sections = view.sections.map((s) => {
     const v = byId.get(s.pinId);
