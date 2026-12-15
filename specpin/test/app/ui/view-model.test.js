@@ -394,14 +394,28 @@ test('11.1 sampleResultText: the six rows', () => {
   assert.equal(quiet.appearance, 'success');
   assert.match(quiet.text, /without waiting for the page event/);
   assert.match(quiet.text, /not flagged/);
-  const loud = sampleResultText({ ...base, action: 'requirement', check: 'checked', flagged: 1 });
+  const loud = sampleResultText({ ...base, action: 'requirement', check: 'checked', flagged: 1, changed: 1 });
   assert.equal(loud.appearance, 'warning');
   assert.match(loud.text, /without waiting for the page event/);
-  assert.match(loud.text, /1 of 2 pinned sections changed, so the issue is flagged/);
+  assert.match(loud.text, /1 of 2 pinned sections changed in this edit, so the issue is flagged/);
   assert.match(sampleResultText({ ...base, action: 'formatting', check: 'page-behind' }).text, /has not served it yet/);
   const failed = sampleResultText({ ...base, action: 'formatting', check: 'failed' });
   assert.equal(failed.appearance, 'warning');
   assert.match(failed.text, /could not check it/);
+});
+
+test('11.1 sampleResultText: describes this edit, not the issue total', () => {
+  const base = { pageVersion: 4, pinned: 2, check: 'checked', action: 'other-section' };
+  // After a requirement change, an edit outside the pins changed nothing, yet one flag remains.
+  const later = sampleResultText({ ...base, flagged: 1, changed: 0, earlier: 1 });
+  assert.match(later.text, /This edit changed no pinned section\./);
+  assert.match(later.text, /One pinned section is still marked changed from an earlier edit\./);
+  assert.doesNotMatch(later.text, /so the issue is flagged/);
+  // After Acknowledge: nothing is unacknowledged, but the old change is still marked.
+  const acked = sampleResultText({ ...base, flagged: 0, changed: 0, earlier: 1 });
+  assert.equal(acked.appearance, 'success');
+  assert.match(acked.text, /This edit changed no pinned section\..*earlier edit/);
+  assert.doesNotMatch(acked.text, /not flagged/);
 });
 
 test('11.1 sampleGuide: steps, canRun and blockedText', () => {

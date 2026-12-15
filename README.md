@@ -19,11 +19,11 @@ Jira does not know which version of the page an issue was built against, so a sp
 
 ## How it works
 
-1. **Pin.** In the Jira issue panel, pin the issue to a linked Confluence page at its current version, optionally choosing the sections the issue relies on.
+1. **Pin.** In the Jira issue panel, pin the issue to one or more sections of a Confluence page at its current version.
 2. **Detect.** When the page is updated, SpecPin fetches the new version, splits it into sections at headings, and compares each section with the pinned one. The comparison is deterministic code, not an LLM.
 3. **Flag.** Only issues pinned to a changed section are flagged. Formatting-only edits flag nothing.
 4. **Resolve.** The issue shows which pinned sections changed, with two actions: *Acknowledge* (keep working against the old version) or *Re-pin* (accept the new version). SpecPin says that text changed, not what changed: it stores no page text. A before and after view is planned, not built.
-5. **Inform the author.** On the Confluence page, a byline item shows how many in-progress issues an edit affected.
+5. **Inform the author.** On the Confluence page, a byline item lists the Jira issues pinned to the page and how many are flagged.
 
 See [docs/architecture.md](docs/architecture.md) for the design and its known limits.
 

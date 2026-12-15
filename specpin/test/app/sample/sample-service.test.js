@@ -20,7 +20,7 @@ async function created(options) {
 test('createSample: happy path creates a page, pins two sections, stores sample, pin and page keys', async () => {
   const { kv, site, panel } = await created();
   assert.deepEqual(prefixes(kv), ['page', 'pin', 'sample']);
-  assert.deepEqual(panel.sample.lastResult, { action: 'created', pageVersion: 1, checkedDirectly: false, check: null, flagged: 0, pinned: 2 });
+  assert.deepEqual(panel.sample.lastResult, { action: 'created', pageVersion: 1, checkedDirectly: false, check: null, flagged: 0, changed: 0, earlier: 0, pinned: 2 });
   assert.equal(panel.pin.sections.length, 2);
   assert.deepEqual(panel.pin.sections.map((x) => x.label), ['Refunds', 'Delivery']);
   assert.ok(panel.pin.sections.every((x) => x.verdict === 'unchanged'));
@@ -218,7 +218,7 @@ test('applySampleStep: no pin, and a viewer', async () => {
 test('applySampleStep: formatting edit gives a new version, a direct check and no flag', async () => {
   const s = await created();
   const panel = await applySampleStep(s.ctx, step('formatting'), s.deps);
-  assert.deepEqual(panel.sample.lastResult, { action: 'formatting', pageVersion: 2, checkedDirectly: true, check: 'checked', flagged: 0, pinned: 2 });
+  assert.deepEqual(panel.sample.lastResult, { action: 'formatting', pageVersion: 2, checkedDirectly: true, check: 'checked', flagged: 0, changed: 0, earlier: 0, pinned: 2 });
   assert.ok(panel.pin.sections.every((x) => x.verdict === 'unchanged'));
   assert.equal(panel.pin.lastCheckedVersion, 2);
   assert.equal(panel.pin.trust, 'verified');
@@ -232,7 +232,7 @@ test('applySampleStep: formatting edit gives a new version, a direct check and n
 test('applySampleStep: requirement edit flags Refunds only', async () => {
   const s = await created();
   const panel = await applySampleStep(s.ctx, step('requirement'), s.deps);
-  assert.deepEqual(panel.sample.lastResult, { action: 'requirement', pageVersion: 2, checkedDirectly: true, check: 'checked', flagged: 1, pinned: 2 });
+  assert.deepEqual(panel.sample.lastResult, { action: 'requirement', pageVersion: 2, checkedDirectly: true, check: 'checked', flagged: 1, changed: 1, earlier: 0, pinned: 2 });
   const verdicts = Object.fromEntries(panel.pin.sections.map((x) => [x.label, x.verdict]));
   assert.deepEqual(verdicts, { Refunds: 'changed', Delivery: 'unchanged' });
   assert.equal(panel.pin.state, 'changed');
@@ -243,6 +243,18 @@ test('applySampleStep: an edit to a section that is not pinned flags nothing', a
   const panel = await applySampleStep(s.ctx, step('other-section'), s.deps);
   assert.equal(panel.sample.lastResult.flagged, 0);
   assert.equal(panel.pin.state, 'current');
+});
+
+test('applySampleStep: a step after a requirement change reports this edit, not the issue total', async () => {
+  const s = await created();
+  await applySampleStep(s.ctx, step('requirement'), s.deps);
+  const panel = await applySampleStep(s.ctx, step('other-section'), s.deps);
+  const r = panel.sample.lastResult;
+  assert.equal(r.flagged, 1); // the issue is still flagged from before
+  assert.equal(r.changed, 0); // but this edit changed no pinned section
+  assert.equal(r.earlier, 1);
+  const f = await applySampleStep(s.ctx, step('formatting'), s.deps);
+  assert.deepEqual([f.sample.lastResult.changed, f.sample.lastResult.earlier], [0, 1]);
 });
 
 test('applySampleStep: the whole judge path, then the pinned value returns on the fifth click', async () => {

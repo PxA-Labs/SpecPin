@@ -21,8 +21,8 @@ Criteria are from [`hackathon/judging-rubric.md`](hackathon/judging-rubric.md).
 | 1 | A site with no prepared content, an empty issue, the empty SpecPin panel | The panel's two sentences. Nothing is set up beforehand | Design | 20 s |
 | 2 | Click "Try it with a sample page". The pinned view with two sections | The sample page is created on the site and the issue is pinned. Both sections read "Unchanged" | Technological implementation | 20 s |
 | 3 | Click "Make a formatting-only edit". Page history shows a new version | New version, both sections "Unchanged", no flag | Technological implementation, Innovation | 25 s |
-| 4 | Click "Change a requirement" | New version, Refunds "Changed", Delivery "Unchanged", issue flagged | Technological implementation, Innovation | 25 s |
-| 5 | Click "Edit a section that is not pinned" | An edit elsewhere on the page flags nothing | Innovation | 15 s |
+| 4 | Click "Edit a section that is not pinned" | An edit elsewhere on the page flags nothing | Innovation | 15 s |
+| 5 | Click "Change a requirement" | New version, Refunds "Changed", Delivery "Unchanged", issue flagged | Technological implementation, Innovation | 25 s |
 | 6 | Edit a sentence in Confluence by hand, then "Check now" | The result is not canned: the real page is compared | Technological implementation | 30 s |
 | 7 | Acknowledge, then Re-pin | The two ways to resolve a flag, and the banner colours: green, red, blue | Design | 30 s |
 | 8 | The byline on the page, then the overview page | The page author sees who relies on the page. The overview lists flagged issues | Design | 20 s |
