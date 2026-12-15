@@ -34,11 +34,12 @@ See [docs/architecture.md](docs/architecture.md) for the design and its known li
 | Forge app registered; Jira required, Confluence optional | Done |
 | Check A: one app receives `avi:confluence:updated:page` and writes to a Jira issue | Passed, 15 Dec 2026 |
 | Check B: older page versions can be fetched (`storage` and `atlas_doc_format`) | Passed, 15 Dec 2026 |
-| Section splitter, normaliser and comparison with unit tests | Not started |
-| Pin storage, issue panel, byline item, sample data | Not started |
+| Section splitter, normaliser and comparison with unit tests | Done: 12 of 12 acceptance cases |
+| Pin storage, detection, issue panel, byline item, overview page | Written and unit-tested on fakes. **Not deployed or run on a real site** |
+| Sample data | Not started |
 | Rovo agent with one read-only action | Not started |
 
-`specpin/src/spike.js` is the temporary code used for the two checks. It will be removed as the real app replaces it.
+The day-1 test code (`spike.js`) has been removed. The two checks above were run with it before it was deleted.
 
 ## Repository layout
 
