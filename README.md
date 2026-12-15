@@ -37,7 +37,8 @@ See [docs/architecture.md](docs/architecture.md) for the design and its known li
 | App version 3.1.0 eligible for "Runs on Atlassian" | Verified by the team, 15 Dec 2026 |
 | Sample page and guided steps (one-click demo data) | Written, not yet run on a real site |
 | Rovo agent with one read-only action | Written, not yet run on a real site |
-| Hardening from the stage 3 review | Written and unit-tested, not yet run on a real site |
+| Hardening from the stage 3 review | Written and unit-tested, not yet run on a real site. This includes the panel: trust-aware banner and rows (no green "Unchanged" unless the pin is verified), viewers see no pin form, and Reload keeps the view |
+| Stage 4 screens: sample offer, sample guide, agent button | Written. Their text and decisions are unit-tested in `view-model.js`. The `.jsx` screens themselves are not unit-testable and not yet run on a real site |
 | Eligibility for "Runs on Atlassian" with the stage 4 manifest | Not checked |
 | Before and after text view | Planned, not built |
 | Clean install on a second, empty site | Not done |

@@ -16,7 +16,8 @@ import {
   SectionMessage,
 } from '@forge/react';
 import { call } from '../shared/api.js';
-import { errorText, isOtherSite, toggleIndex } from '../shared/view-model.js';
+import { PIN_INTRO, canOfferSample, errorText, isOtherSite, toggleIndex } from '../shared/view-model.js';
+import { SampleOffer } from './SampleOffer.jsx';
 
 /**
  * @param {Object} props
@@ -34,6 +35,7 @@ export function PinForm({ panel, siteUrl, onPinned, onCancel }) {
   const [pinError, setPinError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [pinning, setPinning] = useState(false);
+  const [sampling, setSampling] = useState(false); // the sample button is running
 
   const otherSite = isOtherSite(pageRef, siteUrl);
   const canLoad = pageRef.trim().length > 0 && !otherSite;
@@ -75,22 +77,38 @@ export function PinForm({ panel, siteUrl, onPinned, onCancel }) {
   }
 
   const full = selected.length >= max;
+  const firstPin = panel.pin === null; // false when opened from "Change page or sections"
+
+  // A viewer cannot pin: say so once and show nothing they cannot use.
+  if (!panel.canEdit) {
+    return (
+      <Stack space="space.150">
+        {firstPin && PIN_INTRO.map((line) => <Text key={line}>{line}</Text>)}
+        <SectionMessage appearance="information">
+          <Text>You need edit permission on this issue to pin it.</Text>
+        </SectionMessage>
+      </Stack>
+    );
+  }
 
   return (
     <Stack space="space.150">
-      <Heading size="small">Pin this issue to a Confluence page</Heading>
+      {firstPin && PIN_INTRO.map((line) => <Text key={line}>{line}</Text>)}
+      {canOfferSample(panel) && <SampleOffer siteUrl={siteUrl} onPinned={onPinned} onBusy={setSampling} />}
+      <Heading size="small">{firstPin ? 'Pin a page of your own' : 'Pin this issue to a Confluence page'}</Heading>
       <Stack space="space.050">
         <Label labelFor="specpin-page-ref">Confluence page</Label>
         <Textfield
           id="specpin-page-ref"
           placeholder="Paste the page address or id"
           value={pageRef}
+          isDisabled={sampling}
           onChange={(event) => setPageRef(event.target.value)}
         />
         <HelperMessage>Regular pages only. Live docs are not supported.</HelperMessage>
         {otherSite && <ErrorMessage>That address is for another site.</ErrorMessage>}
       </Stack>
-      <LoadingButton isLoading={loading} isDisabled={!canLoad || pinning} onClick={loadSections}>
+      <LoadingButton isLoading={loading} isDisabled={!canLoad || pinning || sampling} onClick={loadSections}>
         Load sections
       </LoadingButton>
       {loadError && <ErrorMessage>{errorText(loadError)}</ErrorMessage>}
@@ -116,21 +134,14 @@ export function PinForm({ panel, siteUrl, onPinned, onCancel }) {
               <Text>Only the first 300 sections are shown.</Text>
             </SectionMessage>
           )}
-          {!panel.canEdit && (
-            <SectionMessage appearance="information">
-              <Text>You need edit permission on this issue to pin it.</Text>
-            </SectionMessage>
-          )}
-          {panel.canEdit && (
-            <LoadingButton
-              appearance="primary"
-              isLoading={pinning}
-              isDisabled={selected.length === 0 || loading}
-              onClick={pin}
-            >
-              {selected.length === 1 ? 'Pin 1 section' : `Pin ${selected.length} sections`}
-            </LoadingButton>
-          )}
+          <LoadingButton
+            appearance="primary"
+            isLoading={pinning}
+            isDisabled={selected.length === 0 || loading || sampling}
+            onClick={pin}
+          >
+            {selected.length === 1 ? 'Pin 1 section' : `Pin ${selected.length} sections`}
+          </LoadingButton>
           {pinError && (
             <Stack space="space.100">
               <ErrorMessage>{errorText(pinError)}</ErrorMessage>
