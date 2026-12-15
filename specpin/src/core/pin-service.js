@@ -5,6 +5,7 @@ import { sectionise, hashSection, EMPTY_HASH, comparePage, sectionKey } from '..
 import { displayLabel } from './display.js';
 import { AppError } from './errors.js';
 import { parsePageRef } from './validate.js';
+import { SAMPLE_STEPS } from './sample-doc.js';
 import { MAX_SECTIONS, buildPinRecord, buildAcknowledgedPin, toEngineInput } from './pin-model.js';
 
 const MAX_LISTED_SECTIONS = 300;
@@ -91,6 +92,33 @@ async function readPageInfo(confluence, pageId) {
 }
 
 /**
+ * Whether the results of a pin can be shown as current (stage-4.md 8.1). The first rule that matches.
+ * @param {Object} view PinView
+ * @param {Object} page PanelPage
+ * @returns {'verified'|'page-gone'|'page-unknown'|'rules-changed'|'check-failed'|'page-newer'}
+ */
+export function pinTrust(view, page) {
+  if (page.access === 'none') return 'page-gone';
+  if (page.access === 'unknown') return 'page-unknown';
+  if (view.needsRepin) return 'rules-changed';
+  if (view.lastError !== null) return 'check-failed';
+  if (page.currentVersion > view.lastCheckedVersion) return 'page-newer';
+  return 'verified';
+}
+
+/** Is the page of this pin a sample SpecPin made? Never throws, except the consent error. */
+async function readSample(sampleRepo, pageId) {
+  if (!sampleRepo) return null;
+  try {
+    const record = await sampleRepo.get(pageId);
+    return record ? { steps: [...SAMPLE_STEPS], lastResult: null } : null;
+  } catch (error) {
+    if (error && error.name === 'NEEDS_AUTHENTICATION_ERR') throw error;
+    return null;
+  }
+}
+
+/**
  * The state the issue panel shows. No hash is ever included.
  * @param {{ accountId: string, issueId: string, issueKey: string }} ctx
  * @param {Object} deps PinDeps
@@ -100,7 +128,7 @@ export async function getPanelState(ctx, deps) {
   const { pinRepo, confluence, jira } = deps;
   const [view, canEdit] = await Promise.all([pinRepo.getView(ctx.issueId), jira.canEditIssue(ctx.issueId)]);
   const base = { issue: { id: ctx.issueId, key: ctx.issueKey }, canEdit, limits: { maxSections: MAX_SECTIONS } };
-  if (!view) return { ...base, page: null, pin: null };
+  if (!view) return { ...base, page: null, pin: null, sample: null };
 
   const page = await readPageInfo(confluence, view.pageId);
   // When in doubt, hide titles (contract 10.2): 'unknown' is treated like 'none'.
@@ -117,10 +145,11 @@ export async function getPanelState(ctx, deps) {
     acknowledgedBy: view.acknowledgedBy,
     needsRepin: view.needsRepin,
     lastError: view.lastError ? { code: view.lastError.code, version: view.lastError.version } : null,
+    trust: pinTrust(view, page),
     titlesRedacted: redacted,
     sections: view.sections.map((s, i) => toPanelSection(s, i, redacted)),
   };
-  return { ...base, page, pin };
+  return { ...base, page, pin, sample: await readSample(deps.sampleRepo, view.pageId) };
 }
 
 // ---- use cases ----------------------------------------------------------

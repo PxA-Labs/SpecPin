@@ -19,14 +19,18 @@ import {
   errorText,
   lastErrorText,
   noteText,
+  pageAccessText,
   stalenessText,
   stateBanner,
   verdictLozenge,
+  visibleActions,
 } from '../shared/view-model.js';
+import { SampleGuide } from './SampleGuide.jsx';
+import { AgentButton } from './AgentButton.jsx';
 
 /** One section row: lozenge, label, and a quiet note for a rename or move. */
-function SectionRow({ section }) {
-  const lozenge = verdictLozenge(section);
+function SectionRow({ section, trust }) {
+  const lozenge = verdictLozenge(section, trust);
   const note = noteText(section.note);
   return (
     <Stack space="space.025">
@@ -46,21 +50,29 @@ function SectionRow({ section }) {
 }
 
 /** The line that says which page this is, or why its name is hidden. */
-function PageLine({ page }) {
+function PageLine({ page, isSample }) {
   if (page.access === 'ok') {
-    return page.url ? (
-      <Link href={page.url} openNewTab>
-        {page.title}
-      </Link>
-    ) : (
-      <Text>{page.title}</Text>
+    return (
+      <Inline space="space.100" alignBlock="center">
+        {page.url ? (
+          <Link href={page.url} openNewTab>
+            {page.title}
+          </Link>
+        ) : (
+          <Text>{page.title}</Text>
+        )}
+        {isSample && <Lozenge appearance="new">Sample</Lozenge>}
+      </Inline>
     );
   }
   return (
     <Stack space="space.100">
-      <Text>Confluence page {page.id}</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Text>Confluence page {page.id}</Text>
+        {isSample && <Lozenge appearance="new">Sample</Lozenge>}
+      </Inline>
       <SectionMessage appearance="warning">
-        <Text>The page was not found, or you cannot view it, so section names are hidden.</Text>
+        <Text>{pageAccessText(page)}</Text>
       </SectionMessage>
     </Stack>
   );
@@ -88,16 +100,16 @@ function ActionError({ error }) {
  * @param {() => void} props.onReload Load the panel again from the backend.
  * @param {() => void} props.onChangePage Open the pin form.
  */
-export function PinnedView({ panel, onState, onReload, onChangePage }) {
+export function PinnedView({ panel, onState, onReload, refreshing, onChangePage }) {
   const { pin, page, canEdit } = panel;
   const [busy, setBusy] = useState(null); // name of the running action, or null
   const [error, setError] = useState(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  const banner = stateBanner(pin, page);
+  const banner = stateBanner(pin, page, canEdit);
+  const actions = visibleActions(panel);
   const staleness = stalenessText(page, pin);
   const failedCheck = lastErrorText(pin.lastError);
-  const pageOk = page.access === 'ok';
 
   /** Run one action. Success replaces the state; failure keeps it and shows the error. */
   async function run(name, payload) {
@@ -116,14 +128,14 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
   }
 
   const loadingFor = (name) => busy === name;
-  const disabled = busy !== null;
+  const disabled = busy !== null || Boolean(refreshing);
 
   return (
     <Stack space="space.150">
       <SectionMessage appearance={banner.appearance} title={banner.title}>
         <Text>{banner.text}</Text>
       </SectionMessage>
-      <PageLine page={page} />
+      <PageLine page={page} isSample={panel.sample !== null} />
       <Inline space="space.050" alignBlock="center" shouldWrap>
         <Text>Pinned at version {pin.pinnedVersion} by</Text>
         <User accountId={pin.pinnedBy} />
@@ -140,17 +152,14 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
           <Text>{failedCheck}</Text>
         </SectionMessage>
       )}
-      {pin.needsRepin && (
-        <SectionMessage appearance="warning">
-          <Text>SpecPin's comparison rules were updated. Re-pin to keep watching.</Text>
-        </SectionMessage>
-      )}
       <Stack space="space.100">
         {pin.sections.map((section) => (
-          <SectionRow key={section.pinId} section={section} />
+          <SectionRow key={section.pinId} section={section} trust={pin.trust} />
         ))}
       </Stack>
       {error && <ActionError error={error} />}
+      <SampleGuide panel={panel} onState={onState} disabled={disabled} />
+      <AgentButton />
       {confirmRemove ? (
         <Stack space="space.100">
           <SectionMessage appearance="warning">
@@ -172,7 +181,7 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
         </Stack>
       ) : (
         <ButtonGroup>
-          {pin.state === 'changed' && canEdit && pageOk && (
+          {actions.acknowledge && (
             <LoadingButton
               isLoading={loadingFor('acknowledge')}
               isDisabled={disabled}
@@ -181,7 +190,7 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
               Acknowledge
             </LoadingButton>
           )}
-          {canEdit && pageOk && (
+          {actions.repin && (
             <LoadingButton
               isLoading={loadingFor('repin')}
               isDisabled={disabled}
@@ -190,7 +199,7 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
               Re-pin to current version
             </LoadingButton>
           )}
-          {pageOk && (
+          {actions.checkNow && (
             <LoadingButton
               isLoading={loadingFor('checkNow')}
               isDisabled={disabled}
@@ -199,14 +208,19 @@ export function PinnedView({ panel, onState, onReload, onChangePage }) {
               Check now
             </LoadingButton>
           )}
-          {canEdit && (
+          {actions.changePage && (
             <Button isDisabled={disabled} onClick={onChangePage}>
               Change page or sections
             </Button>
           )}
-          {canEdit && (
+          {actions.remove && (
             <Button appearance="subtle" isDisabled={disabled} onClick={() => setConfirmRemove(true)}>
               Remove pin
+            </Button>
+          )}
+          {actions.reload && (
+            <Button isDisabled={disabled} onClick={onReload}>
+              Reload
             </Button>
           )}
         </ButtonGroup>

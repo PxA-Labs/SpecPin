@@ -80,7 +80,7 @@ export async function handlePageUpdated(event, deps) {
 }
 
 /** True when the platform will not deliver this event again (F11). */
-function retriesUsedUp(event) {
+export function retriesUsedUp(event) {
   const retryCount = event?.retryContext?.retryCount;
   return Number.isInteger(retryCount) && retryCount >= MAX_PLATFORM_RETRIES;
 }

@@ -18,6 +18,14 @@ import {
   summaryHeading,
   flaggedSectionsText,
   pluralise,
+  PIN_INTRO,
+  AGENT,
+  visibleActions,
+  pageAccessText,
+  canOfferSample,
+  sampleStepText,
+  sampleResultText,
+  sampleGuide,
 } from '../../../src/frontend/shared/view-model.js';
 
 const SITE = 'https://example.atlassian.net';
@@ -25,7 +33,7 @@ const SITE = 'https://example.atlassian.net';
 // ---------- verdictLozenge: the table in 16.1 ----------
 
 test('16.1 verdictLozenge: unchanged is a green, quiet lozenge', () => {
-  assert.deepEqual(verdictLozenge({ verdict: 'unchanged', flagged: false, acknowledged: false }), {
+  assert.deepEqual(verdictLozenge({ verdict: 'unchanged', flagged: false, acknowledged: false }, 'verified'), {
     text: 'Unchanged',
     appearance: 'success',
     isBold: false,
@@ -81,15 +89,15 @@ test('16.1 verdictLozenge: an unknown verdict degrades to a neutral lozenge', ()
 // ---------- stateBanner ----------
 
 test('16.1 stateBanner: one row per pin state', () => {
-  const current = stateBanner({ state: 'current' });
+  const current = stateBanner({ state: 'current', trust: 'verified' }, { access: 'ok' }, true);
   assert.equal(current.appearance, 'success');
   assert.equal(current.title, 'Pinned sections are unchanged');
 
-  const changed = stateBanner({ state: 'changed' });
+  const changed = stateBanner({ state: 'changed' }, { access: 'ok' }, true);
   assert.equal(changed.appearance, 'error');
   assert.equal(changed.title, 'A pinned section changed');
 
-  const acknowledged = stateBanner({ state: 'acknowledged' });
+  const acknowledged = stateBanner({ state: 'acknowledged' }, { access: 'ok' }, true);
   assert.equal(acknowledged.appearance, 'information');
   assert.equal(acknowledged.title, 'Change acknowledged');
 
@@ -100,7 +108,7 @@ test('16.1 stateBanner: one row per pin state', () => {
 });
 
 test('16.1 stateBanner: an unknown state still gives a usable banner', () => {
-  const banner = stateBanner({ state: 'weird' });
+  const banner = stateBanner({ state: 'weird' }, { access: 'ok' }, true);
   assert.equal(banner.appearance, 'information');
   assert.ok(banner.title.length > 0);
 });
@@ -261,15 +269,167 @@ test('16.3 flaggedSectionsText: joins labels with a comma', () => {
   assert.equal(flaggedSectionsText(undefined), null);
 });
 
-test('16.1 stateBanner: never green when the page cannot be read, a check failed, or the page is newer', () => {
-  const ok = { access: 'ok', currentVersion: 2 };
-  assert.equal(stateBanner({ state: 'current', lastCheckedVersion: 2 }, ok).appearance, 'success');
-  const gone = stateBanner({ state: 'current', lastCheckedVersion: 2 }, { access: 'none', currentVersion: null });
-  assert.equal(gone.appearance, 'warning');
-  assert.match(gone.text, /deleted or restricted/);
-  assert.equal(stateBanner({ state: 'current', lastCheckedVersion: 2 }, { access: 'unknown', currentVersion: null }).appearance, 'warning');
-  assert.equal(stateBanner({ state: 'current', lastCheckedVersion: 2, lastError: { code: 'X', version: 3 } }, ok).appearance, 'warning');
-  assert.equal(stateBanner({ state: 'current', lastCheckedVersion: 2 }, { access: 'ok', currentVersion: 3 }).appearance, 'warning');
-  // A real flag stays red even when the page is unreadable.
-  assert.equal(stateBanner({ state: 'changed', lastCheckedVersion: 2 }, { access: 'none' }).appearance, 'error');
+
+// ---------- stage 4, 11.1: trust, actions, sample texts ----------
+
+const TRUSTS = ['verified', 'page-gone', 'page-unknown', 'rules-changed', 'check-failed', 'page-newer'];
+const OK = { access: 'ok' };
+
+const panelOf = (over = {}) => ({
+  canEdit: true,
+  page: { access: 'ok', url: 'https://x/wiki/p' },
+  sample: null,
+  pin: { state: 'current', trust: 'verified' },
+  ...over,
+});
+
+test('11.1 stateBanner: the eleven rows', () => {
+  const rows = [
+    [{ state: 'changed' }, OK, true, 'error', 'A pinned section changed', /Acknowledge or Re-pin/],
+    [{ state: 'changed' }, OK, false, 'error', 'A pinned section changed', /Someone who can edit/],
+    [{ state: 'changed' }, { access: 'none' }, true, 'error', 'A pinned section changed', /cannot view the page/],
+    [{ state: 'changed' }, { access: 'unknown' }, true, 'error', 'A pinned section changed', /Reload/],
+    [{ state: 'acknowledged' }, OK, true, 'information', 'Change acknowledged', /again/],
+    [{ state: 'current', trust: 'verified' }, OK, true, 'success', 'Pinned sections are unchanged', /meaning/],
+    [{ state: 'current', trust: 'page-gone' }, { access: 'none' }, true, 'warning', 'SpecPin cannot confirm this pin', /trash/],
+    [{ state: 'current', trust: 'page-unknown' }, { access: 'unknown' }, true, 'warning', 'SpecPin cannot confirm this pin', /could not reach Confluence/],
+    [{ state: 'current', trust: 'rules-changed' }, OK, true, 'warning', 'This pin is no longer checked', /Re-pin/],
+    [{ state: 'current', trust: 'check-failed' }, OK, true, 'warning', 'Pinned sections may have changed', /did not finish/],
+    [{ state: 'current', trust: 'page-newer' }, OK, true, 'warning', 'Pinned sections may have changed', /newer/],
+  ];
+  for (const [pin, page, canEdit, appearance, title, text] of rows) {
+    const banner = stateBanner(pin, page, canEdit);
+    assert.equal(banner.appearance, appearance, JSON.stringify(pin));
+    assert.equal(banner.title, title);
+    assert.match(banner.text, text);
+  }
+  // A missing trust counts as not verified.
+  assert.equal(stateBanner({ state: 'current' }, OK, true).appearance, 'warning');
+});
+
+test('11.1 verdictLozenge: green only with verified trust', () => {
+  const section = { verdict: 'unchanged', flagged: false, acknowledged: false };
+  assert.equal(verdictLozenge(section, 'verified').appearance, 'success');
+  for (const trust of TRUSTS.filter((t) => t !== 'verified').concat([undefined])) {
+    assert.deepEqual(verdictLozenge(section, trust), { text: 'Unchanged at last check', appearance: 'default', isBold: false });
+  }
+  // A real flag is still shown, whatever the trust.
+  assert.equal(verdictLozenge({ verdict: 'changed', flagged: true, acknowledged: false }, 'page-gone').text, 'Changed');
+});
+
+test('11.1 cross-check: no trust other than verified gives success anywhere', () => {
+  const sections = ['unchanged', 'renamed', 'moved', 'surprise'].map((verdict) => ({ verdict, flagged: false, acknowledged: false }));
+  for (const trust of TRUSTS.filter((t) => t !== 'verified')) {
+    for (const access of ['ok', 'none', 'unknown']) {
+      for (const canEdit of [true, false]) {
+        assert.notEqual(stateBanner({ state: 'current', trust }, { access }, canEdit).appearance, 'success', `${trust}/${access}`);
+        assert.notEqual(stateBanner({ state: 'acknowledged', trust }, { access }, canEdit).appearance, 'success');
+      }
+    }
+    for (const section of sections) assert.notEqual(verdictLozenge(section, trust).appearance, 'success');
+  }
+});
+
+// A button name is written with a capital: "Acknowledge", "Re-pin". Plain "re-pin" in a sentence about
+// someone else is not a button.
+test('11.1 cross-check: when the banner names a button, visibleActions shows it', () => {
+  for (const state of ['current', 'changed', 'acknowledged']) {
+    for (const trust of TRUSTS) {
+      for (const access of ['ok', 'none', 'unknown']) {
+        for (const canEdit of [true, false]) {
+          // The server derives trust from access, so only these pairs can happen.
+          if ((trust === 'page-gone') !== (access === 'none') || (trust === 'page-unknown') !== (access === 'unknown')) continue;
+          const panel = panelOf({ canEdit, page: { access }, pin: { state, trust } });
+          const { text } = stateBanner(panel.pin, panel.page, canEdit);
+          const actions = visibleActions(panel);
+          if (/Acknowledge/.test(text)) assert.equal(actions.acknowledge, true, text);
+          if (/Re-pin/.test(text)) assert.equal(actions.repin, true, `${state}/${trust}/${access}/${canEdit}`);
+          if (/Reload/.test(text)) assert.equal(actions.reload, true, text);
+        }
+      }
+    }
+  }
+});
+
+test('11.1 visibleActions: the table', () => {
+  const all = visibleActions(panelOf({ pin: { state: 'changed' } }));
+  assert.deepEqual(all, { acknowledge: true, repin: true, checkNow: true, changePage: true, remove: true, reload: false });
+  assert.equal(visibleActions(panelOf({ pin: { state: 'current' } })).acknowledge, false);
+  assert.deepEqual(visibleActions(panelOf({ canEdit: false, pin: { state: 'changed' } })), {
+    acknowledge: false, repin: false, checkNow: true, changePage: false, remove: false, reload: false,
+  });
+  assert.deepEqual(visibleActions(panelOf({ page: { access: 'none' }, pin: { state: 'changed' } })), {
+    acknowledge: false, repin: false, checkNow: false, changePage: true, remove: true, reload: false,
+  });
+  assert.equal(visibleActions(panelOf({ page: { access: 'unknown' } })).reload, true);
+});
+
+test('11.1 pageAccessText, canOfferSample, PIN_INTRO, AGENT', () => {
+  assert.equal(pageAccessText({ access: 'ok' }), null);
+  assert.match(pageAccessText({ access: 'none' }), /not found, or you cannot view it/);
+  assert.match(pageAccessText({ access: 'unknown' }), /could not reach Confluence/);
+  assert.equal(canOfferSample({ canEdit: true, pin: null }), true);
+  assert.equal(canOfferSample({ canEdit: false, pin: null }), false);
+  assert.equal(canOfferSample({ canEdit: true, pin: {} }), false);
+  assert.equal(PIN_INTRO.length, 2);
+  assert.deepEqual(AGENT, { key: 'specpin-agent', name: 'SpecPin', prompt: 'Has the spec for this issue changed?' });
+});
+
+test('11.1 sampleStepText: three steps, null for an unknown id', () => {
+  assert.equal(sampleStepText('formatting').label, 'Make a formatting-only edit');
+  assert.equal(sampleStepText('other-section').label, 'Edit a section that is not pinned');
+  assert.match(sampleStepText('requirement').expect, /flag on Refunds only/);
+  assert.equal(sampleStepText('nope'), null);
+  assert.equal(sampleStepText('toString'), null);
+});
+
+test('11.1 sampleResultText: the six rows', () => {
+  const base = { pageVersion: 4, pinned: 2, flagged: 0 };
+  assert.equal(sampleResultText(null), null);
+  const created = sampleResultText({ ...base, action: 'created', check: null });
+  assert.equal(created.appearance, 'information');
+  assert.match(created.text, /^Sample page created\..*"Refunds" and "Delivery".* version 4\.$/);
+  assert.match(sampleResultText({ ...base, action: 'reused', check: null }).text, /^Your sample page was used again\./);
+  const quiet = sampleResultText({ ...base, action: 'formatting', check: 'checked' });
+  assert.equal(quiet.appearance, 'success');
+  assert.match(quiet.text, /without waiting for the page event/);
+  assert.match(quiet.text, /not flagged/);
+  const loud = sampleResultText({ ...base, action: 'requirement', check: 'checked', flagged: 1, changed: 1 });
+  assert.equal(loud.appearance, 'warning');
+  assert.match(loud.text, /without waiting for the page event/);
+  assert.match(loud.text, /1 of 2 pinned sections changed in this edit, so the issue is flagged/);
+  assert.match(sampleResultText({ ...base, action: 'formatting', check: 'page-behind' }).text, /has not served it yet/);
+  const failed = sampleResultText({ ...base, action: 'formatting', check: 'failed' });
+  assert.equal(failed.appearance, 'warning');
+  assert.match(failed.text, /could not check it/);
+});
+
+test('11.1 sampleResultText: describes this edit, not the issue total', () => {
+  const base = { pageVersion: 4, pinned: 2, check: 'checked', action: 'other-section' };
+  // After a requirement change, an edit outside the pins changed nothing, yet one flag remains.
+  const later = sampleResultText({ ...base, flagged: 1, changed: 0, earlier: 1 });
+  assert.match(later.text, /This edit changed no pinned section\./);
+  assert.match(later.text, /One pinned section is still marked changed from an earlier edit\./);
+  assert.doesNotMatch(later.text, /so the issue is flagged/);
+  // After Acknowledge: nothing is unacknowledged, but the old change is still marked.
+  const acked = sampleResultText({ ...base, flagged: 0, changed: 0, earlier: 1 });
+  assert.equal(acked.appearance, 'success');
+  assert.match(acked.text, /This edit changed no pinned section\..*earlier edit/);
+  assert.doesNotMatch(acked.text, /not flagged/);
+});
+
+test('11.1 sampleGuide: steps, canRun and blockedText', () => {
+  assert.equal(sampleGuide(panelOf()), null);
+  const sample = { steps: ['formatting', 'other-section', 'requirement', 'bogus'], lastResult: null };
+  const ok = sampleGuide(panelOf({ sample }));
+  assert.equal(ok.canRun, true);
+  assert.equal(ok.blockedText, null);
+  assert.deepEqual(ok.steps.map((s) => s.id), ['formatting', 'other-section', 'requirement']);
+  assert.ok(ok.steps.every((s) => s.label && s.expect));
+  const viewer = sampleGuide(panelOf({ sample, canEdit: false }));
+  assert.equal(viewer.canRun, false);
+  assert.match(viewer.blockedText, /edit permission/);
+  const gone = sampleGuide(panelOf({ sample, page: { access: 'none' } }));
+  assert.equal(gone.canRun, false);
+  assert.match(gone.blockedText, /cannot read the sample page/);
 });

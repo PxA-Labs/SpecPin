@@ -9,15 +9,11 @@ import { failureFromStatus, isPageId, parsePageResponse } from '../core/confluen
 
 const HEADERS = { Accept: 'application/json' };
 
-/**
- * Each path is its own `route` template, so no query string is built by hand and Forge
- * escapes the values. `route` throws on a path-manipulation attempt, so ids are checked first.
- */
-function pageRoute(pageId, version, withBody) {
-  if (!withBody && version === undefined) return route`/wiki/api/v2/pages/${pageId}`;
-  if (!withBody) return route`/wiki/api/v2/pages/${pageId}?version=${version}`; // Not in the spec's list of three. See report.
-  if (version === undefined) return route`/wiki/api/v2/pages/${pageId}?body-format=atlas_doc_format`;
-  return route`/wiki/api/v2/pages/${pageId}?body-format=atlas_doc_format&version=${version}`;
+/** Each path is its own `route` template, so Forge escapes the values. Ids are checked first. */
+function pageRoute(pageId, withBody) {
+  return withBody
+    ? route`/wiki/api/v2/pages/${pageId}?body-format=atlas_doc_format`
+    : route`/wiki/api/v2/pages/${pageId}`;
 }
 
 /**
@@ -31,12 +27,11 @@ function pageRoute(pageId, version, withBody) {
 export function createConfluenceClient(requester) {
   return {
     async getPage(pageId, options = {}) {
-      const { version, withBody = true } = options;
-      const versionOk = version === undefined || (Number.isInteger(version) && version >= 1);
-      if (!isPageId(pageId) || !versionOk) {
+      const { withBody = true } = options;
+      if (!isPageId(pageId)) {
         return { ok: false, reason: 'error', status: null, retryAfterSeconds: null };
       }
-      const response = await requester.requestConfluence(pageRoute(pageId, version, withBody), { headers: HEADERS });
+      const response = await requester.requestConfluence(pageRoute(pageId, withBody), { headers: HEADERS });
       if (response.status !== 200) {
         return failureFromStatus(response.status, response.headers?.get?.('retry-after'));
       }
@@ -49,7 +44,8 @@ export function createConfluenceClient(requester) {
           : { ok: false, reason: 'error', status: 200, retryAfterSeconds: null };
       }
       const parsed = parsePageResponse(json, withBody);
-      return parsed.ok ? parsed : { ok: false, reason: 'bad-body', status: 200, retryAfterSeconds: null };
+      if (parsed.ok) return parsed;
+      return { ok: false, reason: parsed.reason, status: 200, retryAfterSeconds: null };
     },
   };
 }

@@ -20,25 +20,40 @@ export function createJiraClient(requester) {
   return {
     async canEditIssue(issueId) {
       if (typeof issueId !== 'string' || !ID_RULE.test(issueId)) return false;
-      const response = await requester.requestJira(
-        route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=EDIT_ISSUES`,
-        { headers: { Accept: 'application/json' } }
-      );
-      if (response.status !== 200) return false;
-      const json = await response.json();
-      return json?.permissions?.EDIT_ISSUES?.havePermission === true;
+      try {
+        const response = await requester.requestJira(
+          route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=EDIT_ISSUES`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (response.status !== 200) return false;
+        const json = await response.json();
+        return json?.permissions?.EDIT_ISSUES?.havePermission === true;
+      } catch (error) {
+        rethrowConsent(error); // The user must see "Allow access", not "you cannot edit".
+        return false;
+      }
     },
 
     async getVisibleIssues(issueIds) {
       const issues = [];
-      for (let i = 0; i < issueIds.length; i += CHUNK_SIZE) {
-        const chunk = await fetchChunk(requester, issueIds.slice(i, i + CHUNK_SIZE));
-        if (chunk === null) return { available: false, issues: [] };
-        issues.push(...chunk);
+      try {
+        for (let i = 0; i < issueIds.length; i += CHUNK_SIZE) {
+          const chunk = await fetchChunk(requester, issueIds.slice(i, i + CHUNK_SIZE));
+          if (chunk === null) return { available: false, issues: [] };
+          issues.push(...chunk);
+        }
+      } catch (error) {
+        rethrowConsent(error);
+        return { available: false, issues: [] };
       }
       return { available: true, issues };
     },
   };
+}
+
+/** The consent error must reach Forge, or the "Allow access" prompt never shows. */
+function rethrowConsent(error) {
+  if (error?.name === 'NEEDS_AUTHENTICATION_ERR') throw error;
 }
 
 /** One bulkfetch call. null when Jira could not be asked. Issues the user cannot view are simply absent. */
