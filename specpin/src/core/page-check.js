@@ -124,8 +124,11 @@ async function runPageUpdated(event, deps, state) {
   state.armed = true; // From here on, a throw means "try again".
 
   // Step 3. Cheap exit: one storage listing, no REST call. Most edits on a site end here.
-  const { views } = await deps.pinRepo.listViewsForPage(pageId);
+  const { views, truncated } = await deps.pinRepo.listViewsForPage(pageId);
   summary.pins = views.length;
+  // Known limit: only the first 200 issues pinned to one page are checked. Say so in the
+  // log line instead of silently skipping the rest.
+  if (truncated) summary.truncated = true;
   if (views.length === 0) return { ...summary, outcome: 'no-pins' };
 
   // Step 4. Which views need this version? Duplicate and out-of-order events end here too.
