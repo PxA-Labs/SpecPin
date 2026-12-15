@@ -1,5 +1,7 @@
 # Development guide
 
+> **Status (stage 3):** the app code is written and passes its tests on fakes. It has **not** been deployed or installed on a real site, so the "Checking that the app works" steps below have not been done yet. The first deploy is a team action: see [First deploy](#first-deploy).
+
 ## Prerequisites
 
 | Tool | Version | Notes |
@@ -45,6 +47,20 @@ export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
 
 Run all Forge commands from `specpin/`.
 
+### Tests and lint (no Atlassian site needed)
+
+| Task | Command |
+|---|---|
+| All tests: unit, integration, app slices and the acceptance suite | `SPECPIN_STRICT=1 npm test` |
+| Unit and integration tests only | `npm run test:unit` |
+| Acceptance suite only | `npm run test:acceptance` |
+| One folder of app tests | `node --test "test/app/detect/*.test.js"` (a glob: a bare folder name fails on Node 24) |
+| Code lint | `npm run lint` |
+
+`SPECPIN_STRICT=1` makes an unimplemented engine fail instead of being marked `todo`. Use it before every pull request.
+
+### Forge commands
+
 | Task | Command |
 |---|---|
 | Check manifest and code | `forge lint` |
@@ -54,6 +70,21 @@ Run all Forge commands from `specpin/`.
 | Apply new scopes after a manifest change | `forge install --upgrade -e development` |
 | Read logs | `forge logs -e development --since 15m` |
 | List installations | `forge install list` |
+
+### First deploy
+
+Nothing in `specpin/` has run on Forge yet. The manifest adds the scope `storage:app` and removes `write:jira-work`, so `forge lint` reports (verbatim): `This deployment triggers a major version upgrade in the default environment because: Change due to scope modification` (rule `MAJOR_VERSION_RULE`). That is expected. A person on the team, not an agent, should:
+
+1. Run `forge lint` and `forge deploy -e development`.
+2. Run `forge install --upgrade -e development` for Jira, then again for Confluence.
+3. Work through the numbered checks in section 18 of [`docs/contracts/stage-3-app.md`](contracts/stage-3-app.md). Checks 1 to 3 can stop the design, so do them first.
+4. Re-add the SpecPin panel to test issues: the module keys were renamed (`specpin-hello-world-issue-panel` to `specpin-issue-panel`), so panels added earlier are tied to the old key.
+
+In the `development` environment the trigger writes an `[specpin] adf-inventory` log line for each checked page. It lists node and attribute names only, never page text. Compare it with section 5.3 of the engine contract.
+
+### Working on the screens
+
+The three screens are in `specpin/src/frontend/` (`panel/`, `byline/`, `overview/`). They only draw what `shared/view-model.js` returns, so put every decision (text, colour, when a button shows) in that file and test it in `test/app/ui/`. Run just those tests with `node --test "test/app/ui/*.test.js"`. Use only components exported by the installed `@forge/react`; check `node_modules/@forge/react/out/components/ui-kit-components.d.ts` before using a new one. Then follow the click-through list in `docs/testing.md`.
 
 Code-only changes take effect after `forge deploy`. Changes to scopes also need `forge install --upgrade`.
 
@@ -67,9 +98,13 @@ Code-only changes take effect after `forge deploy`. Changes to scopes also need 
 
 ## Checking that the app works
 
-1. Open your site and edit a regular Confluence page, then click **Update**. A draft or a live doc does not send the event.
-2. Run `forge logs -e development --since 10m`. Allow up to 3 minutes for the event.
-3. Open a Jira issue and look for the SpecPin panel, or open SpecPin from the Apps menu.
+Only after the first deploy and install above.
+
+1. Pin a Jira issue to two sections of a regular Confluence page in the SpecPin panel.
+2. Edit a pinned section on the page and click **Update**. A draft or a live doc does not send the event.
+3. Run `forge logs -e development --since 10m`. Allow up to 3 minutes for the event. A `[specpin] page-check` line with `"pins":1` or more means the Confluence-side function can read what the Jira panel wrote (first deploy check 1).
+4. Reload the issue. The panel should show the flag on the edited section. **Check now** finds a change even if the event never arrived.
+5. Open SpecPin from the Jira Apps menu for the list of flagged issues, and the SpecPin item in the page byline for the issues pinned to a page.
 
 ## Troubleshooting
 
@@ -81,7 +116,8 @@ Code-only changes take effect after `forge deploy`. Changes to scopes also need 
 | Jira search returns 400 "Unbounded JQL queries are not allowed" | The JQL has no restriction | Add one, for example `created >= -30d` or a project clause |
 | Deploy reports a major version upgrade | New scope, or a module such as `webtrigger` that changes the app's trust status | Confirm it is intended; discuss before merging |
 | No logs after editing a page | The edit was not published, or the page is a live doc | Publish the edit on a regular page; check the page version increased |
-| SpecPin panel not visible on an issue | Panels may need adding from the issue's apps menu | Use the Apps menu entry instead |
+| SpecPin panel not visible on an issue | Panels may need adding from the issue's apps menu. After the module key rename, old panels are gone | Add the panel again, or use the Apps menu entry |
+| Panel says "This action is not available here" (`WRONG_CONTEXT`) | The resolver did not get the context it expects, for example in the byline | Check the context fields in section 8.4 of the stage 3 spec |
 
 ## Security and data handling
 
