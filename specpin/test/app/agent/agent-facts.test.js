@@ -191,3 +191,21 @@ test('read-only and private: real getPanelState, fake store', async () => {
   assert.equal(kv.writes().length > 0, true); // the pin was written earlier, by createPin
   assert.deepEqual(kv.calls.slice(before).filter((c) => ['set', 'delete', 'transact'].includes(c.method)), []);
 });
+
+test('summary: a later change after an earlier acknowledgement counts only the open one', async () => {
+  const { toAgentFacts } = await import('../../../src/core/agent-facts.js');
+  const panel = {
+    issue: { key: 'SPEC-2' },
+    page: { id: '1', access: 'ok', title: 'Checkout spec', url: 'https://x/p/1', currentVersion: 5 },
+    pin: {
+      state: 'changed', trust: 'verified', pinnedVersion: 1, lastCheckedVersion: 5, changedInVersion: 3, needsRepin: false,
+      sections: [
+        { label: 'Refunds', verdict: 'changed', acknowledged: true, sinceVersion: 3, note: null },
+        { label: 'Delivery', verdict: 'changed', acknowledged: false, sinceVersion: 5, note: null },
+      ],
+    },
+  };
+  const facts = toAgentFacts(panel);
+  assert.match(facts.summary, /2 of 2 pinned sections changed, first in version 3\. 1 of them is not acknowledged yet\./);
+  assert.deepEqual(facts.pin.sections.map((s) => [s.name, s.result, s.acknowledged]), [['Refunds', 'changed', true], ['Delivery', 'changed', false]]);
+});

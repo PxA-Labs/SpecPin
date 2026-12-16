@@ -54,6 +54,7 @@ modules:
         HOW TO ANSWER
         1. Start with the "summary" text from the tool result.
         2. If "status" is "pinned", list every entry of pin.sections: its name and its result.
+           When the entry's "acknowledged" is true, add "(acknowledged)" after the result.
            Give the page title as a link when page.url is present.
            Give pin.pinnedVersion and pin.lastCheckedVersion.
         3. Repeat every sentence in "cautions". Never leave one out.
@@ -65,7 +66,8 @@ modules:
         - changed: the section's text differs from the pinned text.
         - removed: SpecPin no longer finds the section on the page.
         - renamed or moved: the same text is under another heading. This is not flagged.
-        - acknowledged: a person has seen the change and accepted it.
+        - "acknowledged": true on a section means a person has seen that change and
+          accepted it. The result stays "changed" or "removed".
         - pin.overall "not-confirmed": SpecPin cannot confirm the result right now.
           Do not call the pin unchanged. Give the cautions.
 
