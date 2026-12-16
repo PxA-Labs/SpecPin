@@ -89,3 +89,34 @@ test('listFlagged: hidden, Jira unavailable, nothing flagged', async () => {
   r = await listFlagged({ pinRepo: createFakePinRepo([view('3', 'c', 'current')]), jira });
   assert.deepEqual([r.total, r.items.length, jira.calls.length], [0, 0, 0]);
 });
+
+// ---- page titles on the overview (judge polish, 17 Dec 2026) ----------------
+
+import { createFakeConfluence } from './fakes.js';
+
+test('listFlagged: adds the page title and link the viewer can see, one lookup per page', async () => {
+  const views = [view('1', 'a', 'changed'), view('2', 'b', 'changed'), view('5', 'c', 'changed', { pageId: '222' })];
+  const confluence = createFakeConfluence({ pages: { 98765: { title: 'Checkout spec', url: 'https://x/wiki/p/98765', versions: { 1: {} } } } });
+  const r = await listFlagged({ pinRepo: createFakePinRepo(views), jira: createFakeJira({ visible: visibleAll }), confluence });
+  const byKey = Object.fromEntries(r.items.map((i) => [i.issueKey, i]));
+  assert.equal(byKey['SPEC-10'].pageTitle, 'Checkout spec');
+  assert.equal(byKey['SPEC-10'].pageUrl, 'https://x/wiki/p/98765');
+  // Page 222 is not visible to the viewer: no title, no link.
+  assert.equal(byKey['OTHER-1'].pageTitle, null);
+  assert.equal(byKey['OTHER-1'].pageUrl, null);
+  // Two distinct pages, two lookups, never with the body.
+  assert.equal(confluence.calls.length, 2);
+  assert.ok(confluence.calls.every((c) => c.withBody === false));
+});
+
+test('listFlagged: a failing title lookup leaves the row untitled; the consent error is passed on', async () => {
+  const views = [view('1', 'a', 'changed')];
+  const broken = { async getPage() { throw new Error('network'); } };
+  const r = await listFlagged({ pinRepo: createFakePinRepo(views), jira: createFakeJira({ visible: visibleAll }), confluence: broken });
+  assert.equal(r.items[0].pageTitle, null);
+  const consent = { async getPage() { const e = new Error('consent'); e.name = 'NEEDS_AUTHENTICATION_ERR'; throw e; } };
+  await assert.rejects(
+    listFlagged({ pinRepo: createFakePinRepo(views), jira: createFakeJira({ visible: visibleAll }), confluence: consent }),
+    { name: 'NEEDS_AUTHENTICATION_ERR' },
+  );
+});
