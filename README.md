@@ -6,7 +6,7 @@ SpecPin is an Atlassian Forge app for Jira and Confluence. It records which vers
 
 Built for [Codegeist 2026](https://codegeist2026.devpost.com) in the *Apps for Software Teams* category.
 
-> **Status: stage 4 in progress.** The app of stages 1 to 3 (comparison engine, pins, page-update detection, issue panel, byline item, overview page) is merged. Its main loop was run on the team's development site on 15 December 2026. Sample data and the Rovo agent were run once on the team's development site on 16 December 2026 (one issue, one account). Not yet tried on a second, empty site. See [Status](#status).
+> **Status: stage 4 merged; production version 2.0.0 deployed.** The app of stages 1 to 3 (comparison engine, pins, page-update detection, issue panel, byline item, overview page) is merged. Its main loop was run on the team's development site on 15 December 2026. Sample data and the Rovo agent were run once on the team's development site on 16 December 2026 (one issue, one account). On 16 December 2026 the production version was installed from the installation link on a new, empty site and the judge guide was followed end to end (no Rovo on that site). See [Status](#status).
 
 ## The problem
 
@@ -33,15 +33,15 @@ See [docs/architecture.md](docs/architecture.md) for the design and its known li
 |---|---|
 | Comparison engine with unit tests | Done: 12 of 12 acceptance cases |
 | Pin storage, page-update detection, issue panel | Run on the team's development site on 15 Dec 2026: edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag, Re-pin, Check now and Acknowledge work |
-| Confluence byline item, overview page | Written and unit-tested. The team verified that the byline resolver can call Jira as the user. The screens themselves are not reported as checked |
+| Confluence byline item, overview page | Checked on the development site and on a new, empty site, 16 Dec 2026 |
 | App version 3.1.0 eligible for "Runs on Atlassian" | Verified by the team, 15 Dec 2026 |
 | Sample page and guided steps (one-click demo data) | Run on the development site, 16 Dec 2026: no flag on the formatting-only and unpinned edits, flag on Refunds only for the requirement change |
 | Rovo agent with one read-only action | Run on the development site, 16 Dec 2026: reported the same result as the panel |
 | Hardening from the stage 3 review | Written and unit-tested, not yet run on a real site. This includes the panel: trust-aware banner and rows (no green "Unchanged" unless the pin is verified), viewers see no pin form, and Reload keeps the view |
 | Stage 4 screens: sample offer, sample guide, agent button | Written. Their text and decisions are unit-tested in `view-model.js`. The `.jsx` screens are not unit-testable; the sample offer, sample guide and agent button were used once on the development site, 16 Dec 2026 |
-| Eligibility for "Runs on Atlassian" with the stage 4 manifest | Not checked |
+| Eligibility for "Runs on Atlassian" with the stage 4 manifest | Reported eligible by the Forge CLI for development 4.0.0 and production 2.0.0 |
 | Before and after text view | Planned, not built |
-| Clean install on a second, empty site | Not done |
+| Clean install on a second, empty site | Done 16 Dec 2026, from the installation link: install, sample page, three steps, byline, overview, page event after a hand edit, Remove pin. Rovo not available on that site |
 
 Details and checks still to run: [docs/contracts/stage-4.md](docs/contracts/stage-4.md). For people trying the app: [docs/judge-guide.md](docs/judge-guide.md).
 
