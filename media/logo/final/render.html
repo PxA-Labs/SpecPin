@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SpecPin logo (final, option 3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  /* PxA Labs tokens. Variant is chosen with ?v=light|dark|light-clear|dark-clear|icon|icon-light */
+  :root { --paper: #f2f2ef; --ink: #111316; --d-paper: #0f1114; --d-ink: #ecebe6; --blue: #2f6fe4; --d-blue: #6f8fff;
+          --teal: #17b3a3; --coral: #e4533a; --yellow: #f2b705; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; background: transparent; }
+  .bg-light { background: var(--paper); } .bg-dark { background: var(--d-paper); }
+  .grain::after { content: ""; position: fixed; inset: 0; opacity: .5; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .lockup { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+  .wm { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 260px; letter-spacing: -.035em; line-height: .9; }
+  .hl { background-image: linear-gradient(var(--u), var(--u)); background-size: 100% 14px; background-position: 0 93%; background-repeat: no-repeat; }
+  .bar { display: flex; width: 340px; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 14px; }
+  .bar i { flex: 1; } .bar i:nth-child(1){background:#6f8fff} .bar i:nth-child(2){background:var(--teal)} .bar i:nth-child(3){background:var(--coral)} .bar i:nth-child(4){background:var(--yellow)}
+  .label { font-family: "Geist Mono", monospace; font-size: 26px; letter-spacing: .28em; text-transform: uppercase; }
+  .light { color: var(--ink); --u: var(--blue); } .light .dot { color: var(--blue); } .light .label { color: #3d4148; }
+  .dark { color: var(--d-ink); --u: var(--d-blue); } .dark .dot { color: var(--d-blue); } .dark .label { color: #8d9198; }
+  .icon { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .icon .wm { font-size: 66vw; transform: translate(3vw, 1vw); }
+  .icon .hl { background-size: 100% 4.4vw; background-position: 0 90%; }
+</style>
+</head>
+<body>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || 'light';
+  const dark = v.startsWith('dark') || v === 'icon';
+  const clear = v.endsWith('clear');
+  if (!clear) document.body.classList.add(dark ? 'bg-dark' : 'bg-light', 'grain');
+  const tone = dark ? 'dark' : 'light';
+  document.body.innerHTML = v.startsWith('icon')
+    ? `<div class="icon ${tone}"><span class="wm"><span class="hl">P</span><span class="dot">.</span></span></div>`
+    : `<div class="lockup ${tone}"><div class="wm">Spec<span class="hl">Pin</span><span class="dot">.</span></div>
+       <div class="bar"><i></i><i></i><i></i><i></i></div><div class="label">A PxA Labs project</div></div>`;
+</script>
+</body>
+</html>
