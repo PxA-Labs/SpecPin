@@ -97,13 +97,19 @@ function cautionsFor(pin, page) {
 
 function pinnedSummary(key, pageName, overall, pin, sections) {
   const n = sections.length;
-  const k = sections.filter((s) => s.result === 'changed' || s.result === 'removed').length;
+  const isChange = (s) => s.result === 'changed' || s.result === 'removed';
+  const k = sections.filter(isChange).length;
+  // Sections that changed and that nobody has acknowledged yet. A pin can hold both kinds:
+  // one section acknowledged earlier, another changed after that.
+  const open = sections.filter((s) => isChange(s) && !s.acknowledged).length;
   const head = `${key} is pinned to ${pageName}.`;
   switch (overall) {
     case 'unchanged':
       return `${head} SpecPin checked version ${pin.lastCheckedVersion} and found no change in the ${n} pinned sections.`;
     case 'changed':
-      return `${head} SpecPin found that ${k} of ${n} pinned sections changed, first in version ${pin.changedInVersion}. Nobody has acknowledged it.`;
+      return open === k
+        ? `${head} SpecPin found that ${k} of ${n} pinned sections changed, first in version ${pin.changedInVersion}. Nobody has acknowledged it.`
+        : `${head} SpecPin found that ${k} of ${n} pinned sections changed, first in version ${pin.changedInVersion}. ${open} of them ${open === 1 ? 'is' : 'are'} not acknowledged yet.`;
     case 'acknowledged':
       return `${head} ${k} of ${n} pinned sections changed, and someone has acknowledged the change.`;
     default:
