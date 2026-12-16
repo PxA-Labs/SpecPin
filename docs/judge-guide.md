@@ -1,6 +1,6 @@
 # Judge guide
 
-> **State of this guide.** On 16 December 2026 the team followed this guide on a new, empty site (a new account, Jira and Confluence on the free plan), installed from the installation link. Everything in sections 2 and 3, the byline, the overview, a hand edit picked up by the page event, and Remove pin gave the expected results. That site had no Rovo, so the agent was tested only on the team's development site. Details are in [section 8](#8-what-the-team-has-verified).
+> **State of this guide.** On 16 December 2026 the team followed this guide on a new, empty site (a new account, Jira and Confluence on the free plan), installed from the installation link. Everything in sections 2 and 3, the byline, the overview, a hand edit picked up by the page event, and Remove pin gave the expected results. That site had no Rovo; the agent was then tested on a production install on the team's main site, which has Rovo. Details are in [section 8](#8-what-the-team-has-verified).
 
 SpecPin is a Forge app. You pin a Jira issue to sections of a Confluence page. When the page is edited, SpecPin flags the issue only if the meaning of a pinned section changed.
 
@@ -129,7 +129,9 @@ Verified on a new, empty site on 16 December 2026 (production version 2.0.0, ins
 - The overview listed the flagged issue. The byline said "1 issue pinned, 1 flagged".
 - A hand edit to Delivery, without clicking Check now: the page event arrived within about 3 minutes and Delivery showed Changed.
 - Remove pin returned the panel to its empty state.
-- The site had no Rovo. The panel correctly showed no agent button.
+- The site had no Rovo (the Free plan does not include it). The panel correctly showed no agent button.
+
+Verified on the team's main site, which has Rovo, on 16 December 2026 (production version 2.0.0, installed from the installation link): the sample flow on a fresh install, then **Ask the SpecPin agent**. Rovo chat opened with the SpecPin agent, which reported "1 of 2 pinned sections changed, first in version 2 … Refunds: changed, Delivery: unchanged", the same as the panel.
 
 Not yet verified: a second account without access to the page, Change page or sections, and a site where the user cannot create pages.
 
