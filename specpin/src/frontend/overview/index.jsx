@@ -1,5 +1,6 @@
 // Jira global page (stage-3 contract 16.4): every flagged issue the viewer may see.
-// It shows no section names, so it needs no Confluence permission check.
+// It shows no section names. Page titles come from Confluence as the viewer, so a page the
+// viewer cannot see (or that Confluence does not return) shows "Page not available".
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
@@ -23,7 +24,7 @@ const HEAD = {
     { key: 'issue', content: 'Issue' },
     { key: 'summary', content: 'Summary' },
     { key: 'state', content: 'State' },
-    { key: 'page', content: 'Page id' },
+    { key: 'page', content: 'Page' },
     { key: 'changed', content: 'Changed in version' },
     { key: 'checked', content: 'Last checked version' },
   ],
@@ -52,7 +53,20 @@ function toRow(item, siteUrl) {
           </Lozenge>
         ),
       },
-      { key: 'page', content: item.pageId },
+      {
+        key: 'page',
+        content: item.pageTitle ? (
+          item.pageUrl ? (
+            <Link href={item.pageUrl} openNewTab>
+              {item.pageTitle}
+            </Link>
+          ) : (
+            item.pageTitle
+          )
+        ) : (
+          'Page not available'
+        ),
+      },
       { key: 'changed', content: item.changedInVersion == null ? '' : String(item.changedInVersion) },
       { key: 'checked', content: String(item.lastCheckedVersion) },
     ],

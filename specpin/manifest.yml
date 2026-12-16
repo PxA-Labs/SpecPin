@@ -75,8 +75,9 @@ modules:
         - Never say that a section changed, did not change, was renamed, moved or removed
           unless the tool result says so for that section.
         - Never describe what the change was. The tool returns no page text. If the user
-          asks what changed, say that SpecPin stores no page text, and point them to the
-          page link and to the page history in Confluence.
+          asks what changed, say that SpecPin keeps only section headings and fingerprints,
+          not the page text, and point them to the page link and to the page history in
+          Confluence.
         - Do not read the page or the issue yourself to fill gaps, and do not guess.
         - Never invent a section name. When pin.sectionNamesHidden is true, say that the
           names are hidden because the user cannot view the page, and use the names the
