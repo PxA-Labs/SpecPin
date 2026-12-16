@@ -163,7 +163,7 @@ export function PinnedView({ panel, onState, onReload, refreshing, onChangePage 
       {confirmRemove ? (
         <Stack space="space.100">
           <SectionMessage appearance="warning">
-            <Text>Remove this pin? The baseline is deleted.</Text>
+            <Text>Remove this pin? SpecPin stops checking this issue and forgets the pinned version. The Confluence page is not changed.</Text>
           </SectionMessage>
           <ButtonGroup>
             <LoadingButton

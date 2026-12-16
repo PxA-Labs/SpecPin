@@ -25,8 +25,6 @@ If the site has no Confluence space, SpecPin says so when you click **Try it wit
 
 ## 3. The two-minute walkthrough
 
-Button labels are those of the stage 4 contract, section 11. Check them against the app you see.
-
 1. Open any Jira issue. Under the issue title, click the **View app actions** button and choose **SpecPin**. The SpecPin panel appears on the issue.
 2. Read the two sentences at the top. They say what a pin does. Click **Try it with a sample page**.
 3. SpecPin creates one Confluence page, "SpecPin sample: Checkout specification", as you. It pins the issue to two sections, **Refunds** and **Delivery**. The panel shows both as **Unchanged**.
@@ -83,7 +81,7 @@ Every result comes from the real path. The page is written to Confluence, read b
 
 ## 6. What the app asks permission for, and why
 
-The stage 4 contract (13.2) lists six scopes. Two are new in stage 4.
+SpecPin asks for six scopes:
 
 | Scope | Why |
 |---|---|
@@ -91,10 +89,10 @@ The stage 4 contract (13.2) lists six scopes. Two are new in stage 4.
 | `read:page:confluence` | To read a page and compare it |
 | `read:jira-work` | To check whether you can edit the issue and to list issues you can see |
 | `storage:app` | To store pins and check results in Forge storage |
-| `write:page:confluence` (new) | To create the sample page and edit it when you click a step button |
-| `read:space:confluence` (new) | To find a space for the sample page. Creating a page needs a space id |
+| `write:page:confluence` | To create the sample page and edit it when you click a step button |
+| `read:space:confluence` | To find a space for the sample page. Creating a page needs a space id |
 
-The two new scopes exist only for the sample. They are used as you, and only on pages SpecPin created. SpecPin has no delete scope. The app has no web trigger, no external network permission and no remote backend. The Forge CLI reported the production deployment (version 2.0.0, 15 December 2026, the stage 4 manifest) as eligible for "Runs on Atlassian".
+The two write and space scopes exist only for the sample. They are used as you, and only on pages SpecPin created. SpecPin has no delete scope. The app has no web trigger, no external network permission and no remote backend. The Forge CLI reported the production deployment (versions 2.0.0 and 2.1.0) as eligible for "Runs on Atlassian".
 
 ## 7. Known limits
 

@@ -13,7 +13,7 @@ The Forge app itself. Project documentation lives in the repository root and in 
 | Path | Contents |
 |---|---|
 | `manifest.yml` | Modules, scopes and product compatibility |
-| `src/index.js` | Entry point that exports the two function handlers |
+| `src/index.js` | Entry point that exports the three function handlers (resolver, page trigger, agent action) |
 | `src/engine/` | The comparison engine. Finished; do not edit |
 | `src/core/` | Plain JavaScript app logic. No Forge imports. Tested with fakes. Stage 4 adds `sample-doc.js` (the sample page as data), `sample-store.js` (the register of pages SpecPin created), `sample-service.js` (create the sample, run a step), `confluence-write.js` (request builders for page writes) and `agent-facts.js` (what the agent returns) |
 | `src/adapters/` | The only files that import `@forge/*`: storage, Confluence and Jira clients, resolvers, trigger. Stage 4 adds `confluence-writer.js` (the only file that writes to Confluence) and `agent-action.js` (the Rovo action) |

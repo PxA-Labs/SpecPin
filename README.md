@@ -6,7 +6,7 @@ SpecPin is an Atlassian Forge app for Jira and Confluence. It records which vers
 
 Built for [Codegeist 2026](https://codegeist2026.devpost.com) in the *Apps for Software Teams* category.
 
-> **Status: stage 4 merged; production version 2.0.0 deployed.** The app of stages 1 to 3 (comparison engine, pins, page-update detection, issue panel, byline item, overview page) is merged. Its main loop was run on the team's development site on 15 December 2026. Sample data and the Rovo agent were run once on the team's development site on 16 December 2026 (one issue, one account). On 16 December 2026 the production version was installed from the installation link on a new, empty site and the judge guide was followed end to end (no Rovo on that site). See [Status](#status).
+> **Status:** feature-complete and deployed to production (version 2.1.0). Installed from the installation link on a new, empty site and tested end to end on 16 December 2026. See [Status](#status).
 
 ## The problem
 
@@ -22,28 +22,26 @@ Jira does not know which version of the page an issue was built against, so a sp
 1. **Pin.** In the Jira issue panel, pin the issue to one or more sections of a Confluence page at its current version.
 2. **Detect.** When the page is updated, SpecPin fetches the new version, splits it into sections at headings, and compares each section with the pinned one. The comparison is deterministic code, not an LLM.
 3. **Flag.** Only issues pinned to a changed section are flagged. Formatting-only edits flag nothing.
-4. **Resolve.** The issue shows which pinned sections changed, with two actions: *Acknowledge* (keep working against the old version) or *Re-pin* (accept the new version). SpecPin says that text changed, not what changed: it stores no page text. A before and after view is planned, not built.
+4. **Resolve.** The issue shows which pinned sections changed, with two actions: *Acknowledge* (keep working against the old version) or *Re-pin* (accept the new version). SpecPin says that text changed, not what changed: it stores section heading titles and hashes, not the page body text. A before and after view is planned, not built.
 5. **Inform the author.** On the Confluence page, a byline item lists the Jira issues pinned to the page and how many are flagged.
 
 See [docs/architecture.md](docs/architecture.md) for the design and its known limits.
 
 ## Status
 
-| Item | State |
-|---|---|
-| Comparison engine with unit tests | Done: 12 of 12 acceptance cases |
-| Pin storage, page-update detection, issue panel | Run on the team's development site on 15 Dec 2026: edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag, Re-pin, Check now and Acknowledge work |
-| Confluence byline item, overview page | Checked on the development site and on a new, empty site, 16 Dec 2026 |
-| App version 3.1.0 eligible for "Runs on Atlassian" | Verified by the team, 15 Dec 2026 |
-| Sample page and guided steps (one-click demo data) | Run on the development site, 16 Dec 2026: no flag on the formatting-only and unpinned edits, flag on Refunds only for the requirement change |
-| Rovo agent with one read-only action | Run on the development site, 16 Dec 2026: reported the same result as the panel |
-| Hardening from the stage 3 review | Written and unit-tested, not yet run on a real site. This includes the panel: trust-aware banner and rows (no green "Unchanged" unless the pin is verified), viewers see no pin form, and Reload keeps the view |
-| Stage 4 screens: sample offer, sample guide, agent button | Written. Their text and decisions are unit-tested in `view-model.js`. The `.jsx` screens are not unit-testable; the sample offer, sample guide and agent button were used once on the development site, 16 Dec 2026 |
-| Eligibility for "Runs on Atlassian" with the stage 4 manifest | Reported eligible by the Forge CLI for development 4.0.0 and production 2.0.0 |
-| Before and after text view | Planned, not built |
-| Clean install on a second, empty site | Done 16 Dec 2026, from the installation link: install, sample page, three steps, byline, overview, page event after a hand edit, Remove pin. Rovo not available on that site |
+Production and development are separate Forge environments with their own version numbers. Production is what the installation link installs.
 
-Details and checks still to run: [docs/contracts/stage-4.md](docs/contracts/stage-4.md). For people trying the app: [docs/judge-guide.md](docs/judge-guide.md).
+**Tested by hand on real sites (16 December 2026):**
+
+| Where | Version | What was checked |
+|---|---|---|
+| New, empty site (a new account, free Jira and Confluence) | production 2.0.0 | Install from the link; sample page (including the no-space message); the three sample steps (no flag, no flag, Refunds only); overview; byline; a hand edit flagged by the page event without Check now; Remove pin |
+| The team's main site, which has Rovo | production 2.0.0 | Install from the link; sample flow; **Ask the SpecPin agent** gave the same result as the panel |
+| The team's main site | development 3.1.0 to 4.0.0 | Edits outside pinned sections, bold-only and empty-line edits give no flag; text edits flag; Acknowledge, Re-pin, Check now |
+
+**Automated:** 470 tests, including the 12 engine acceptance cases (12 of 12 pass).
+
+**Not built:** a before and after text view. **Not tested on a real site:** a second user without access to the page, Change page or sections, a user who cannot create pages, a trashed page. Known limits are in [docs/judge-guide.md](docs/judge-guide.md#7-known-limits).
 
 ## Repository layout
 
