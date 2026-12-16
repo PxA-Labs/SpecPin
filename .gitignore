@@ -5,3 +5,8 @@ dist/
 *.log
 .env
 .env.*
+
+# Local media sources and video build output (not part of the app)
+Video-*.mp4
+brag-output*/
+media/video/raw/

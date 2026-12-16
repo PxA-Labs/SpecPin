@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SpecPin logo options (PxA Labs system)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* PxA Labs tokens, from pxa-labs website CSS */
+  :root {
+    --paper: #f2f2ef; --paper-2: #e9e9e4; --ink: #111316; --ink-2: #3d4148; --muted: #7a7e86;
+    --d-paper: #0f1114; --d-ink: #ecebe6; --d-muted: #8d9198;
+    --blue: #2f6fe4; --d-blue: #6f8fff; --teal: #17b3a3; --coral: #e4533a; --yellow: #f2b705;
+    --serif: "Instrument Serif", Georgia, serif; --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1800px; height: 780px; background: var(--paper-2); font-family: var(--sans); color: var(--ink); padding: 44px 48px; }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .top h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; letter-spacing: -.02em; }
+  .label { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .card { border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px rgba(17,19,22,.1); background: #fff; }
+  .panel { position: relative; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .paper { background: var(--paper); color: var(--ink); }
+  .dark { background: var(--d-paper); color: var(--d-ink); }
+  .dark .label { color: var(--d-muted); }
+  .strip { display: flex; gap: 0; height: 150px; }
+  .strip > div { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+  .desc { padding: 18px 24px 22px; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); border-top: 1px solid rgba(17,19,22,.08); }
+  .desc b { font-family: var(--serif); font-weight: 400; font-size: 24px; color: var(--ink); display: block; margin-bottom: 2px; letter-spacing: -.01em; }
+  .wm { font-family: var(--serif); font-weight: 400; letter-spacing: -.035em; line-height: .9; }
+  .dot { color: var(--blue); }
+  .dark .dot { color: var(--d-blue); }
+  .hl { background-image: linear-gradient(var(--blue), var(--blue)); background-size: 100% 6px; background-position: 0 92%; background-repeat: no-repeat; padding-bottom: 2px; }
+  .dark .hl { background-image: linear-gradient(var(--d-blue), var(--d-blue)); }
+  .tile { width: 104px; height: 104px; border-radius: 24px; display: flex; align-items: center; justify-content: center; }
+  .bar { display: flex; width: 150px; height: 3px; border-radius: 2px; overflow: hidden; }
+  .bar i { flex: 1; } .bar i:nth-child(1){background:#6f8fff} .bar i:nth-child(2){background:var(--teal)} .bar i:nth-child(3){background:var(--coral)} .bar i:nth-child(4){background:var(--yellow)}
+</style>
+</head>
+<body>
+<div class="top"><h1>SpecPin — logo directions in the PxA Labs system</h1><span class="label">Instrument Serif · Geist Mono · paper #f2f2ef · ink #111316 · blue #2f6fe4</span></div>
+<div class="row">
+
+  <!-- 1: The period is the pin -->
+  <div class="card">
+    <div class="panel paper grain">
+      <div class="wm" style="font-size:112px">SpecPin<span class="dot">.</span></div>
+      <div class="label">A PxA Labs project</div>
+    </div>
+    <div class="strip">
+      <div class="dark grain"><div class="wm" style="font-size:64px">SpecPin<span class="dot">.</span></div></div>
+      <div class="paper grain" style="flex:.55"><div class="tile" style="background:var(--ink)"><span class="wm" style="font-size:60px;color:var(--d-ink)">Sp<span class="dot" style="color:var(--d-blue)">.</span></span></div></div>
+    </div>
+    <div class="desc"><b>1 · The period is the pin</b>Same grammar as “PxA Labs.” — the full stop turns blue and becomes the pin. Reads as a sibling of the lab’s own wordmark.</div>
+  </div>
+
+  <!-- 2: Section sign § = a pinned section -->
+  <div class="card">
+    <div class="panel paper grain">
+      <div style="display:flex;align-items:center;gap:22px">
+        <div class="tile" style="background:var(--ink);width:120px;height:120px;border-radius:28px"><span class="wm" style="font-size:92px;color:var(--d-ink);transform:translateY(4px)">§<span class="dot" style="color:var(--d-blue)">.</span></span></div>
+        <div class="wm" style="font-size:96px">SpecPin<span class="dot">.</span></div>
+      </div>
+      <div class="label">A PxA Labs project</div>
+    </div>
+    <div class="strip">
+      <div class="dark grain"><div style="display:flex;align-items:center;gap:14px"><span class="wm" style="font-size:66px">§<span class="dot">.</span></span><span class="wm" style="font-size:56px">SpecPin</span></div></div>
+      <div class="paper grain" style="flex:.55"><div class="tile" style="background:var(--paper-2);box-shadow:0 0 0 1px rgba(17,19,22,.12) inset"><span class="wm" style="font-size:76px;transform:translateY(4px)">§<span class="dot">.</span></span></div></div>
+    </div>
+    <div class="desc"><b>2 · Section sign</b>“§” is the typographer’s mark for a section — exactly what SpecPin pins. The blue period pins it. Strongest as an app icon.</div>
+  </div>
+
+  <!-- 3: Highlighted part -->
+  <div class="card">
+    <div class="panel paper grain">
+      <div class="wm" style="font-size:112px">Spec<span class="hl">Pin</span><span class="dot">.</span></div>
+      <div class="bar" style="margin-top:14px"><i></i><i></i><i></i><i></i></div>
+      <div class="label">A PxA Labs project</div>
+    </div>
+    <div class="strip">
+      <div class="dark grain"><div class="wm" style="font-size:64px">Spec<span class="hl">Pin</span><span class="dot">.</span></div></div>
+      <div class="paper grain" style="flex:.55"><div class="tile" style="background:var(--ink)"><span class="wm" style="font-size:60px;color:var(--d-ink)"><span class="hl" style="background-image:linear-gradient(#6f8fff,#6f8fff)">Sp</span></span></div></div>
+    </div>
+    <div class="desc"><b>3 · Highlighted part</b>Uses the site’s 3px highlight underline: one part of the word is marked, like one pinned part of a spec. Most editorial; animates beautifully.</div>
+  </div>
+
+</div>
+</body>
+</html>
