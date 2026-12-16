@@ -1,6 +1,6 @@
 # Judge guide
 
-> **State of this guide.** It describes the stage 4 design in [`contracts/stage-4.md`](contracts/stage-4.md). The sample page, the three step buttons and the agent were **run once on the team's development site on 16 December 2026 (one issue, one account)** and gave the expected results. The team has not yet confirmed the install steps on a second site. Parts that depend on this are marked. What the team verified on its own development site on 15 December 2026 is listed in [section 8](#8-what-the-team-has-verified).
+> **State of this guide.** On 16 December 2026 the team followed this guide on a new, empty site (a new account, Jira and Confluence on the free plan), installed from the installation link. Everything in sections 2 and 3, the byline, the overview, a hand edit picked up by the page event, and Remove pin gave the expected results. That site had no Rovo; the agent was then tested on a production install on the team's main site, which has Rovo. Details are in [section 8](#8-what-the-team-has-verified).
 
 SpecPin is a Forge app. You pin a Jira issue to sections of a Confluence page. When the page is edited, SpecPin flags the issue only if the meaning of a pinned section changed.
 
@@ -13,11 +13,15 @@ SpecPin is a Forge app. You pin a Jira issue to sections of a Confluence page. W
 
 ## 2. Install
 
-1. Open the installation link: **INSTALLATION LINK: the team adds it here**.
-2. Install into **Jira** first.
-3. Open the same link again and install into **Confluence**. Atlassian says that for an app with two products "you must tell your user to install it on both Atlassian apps" ([Distribute your apps](https://developer.atlassian.com/platform/forge/distribute-your-apps/)).
+1. Make sure Confluence is fully set up on the site first. If you added Confluence a moment ago, wait until a Confluence page opens; installing before that fails for Confluence.
+2. Open the installation link: **INSTALLATION LINK: the team adds it here**.
+3. Click **Get app**. Choose your site.
+4. The dialog says the app will be installed on **Jira**. Under "Select any additional Atlassian apps that you would like to connect this app to", tick **Confluence**.
+5. Click **Install**. Both lines should say **Installation successful**.
 
-The exact screens are not yet confirmed on a second site. The team fills in this step after it has done that.
+If Confluence says "Installation failed", open the link again, choose the site, tick **Confluence** and click **Install** again. Jira will say "Installation already exists on this product"; that is expected.
+
+If the site has no Confluence space, SpecPin says so when you click **Try it with a sample page**. Create a space, then click it again.
 
 ## 3. The two-minute walkthrough
 
@@ -90,7 +94,7 @@ The stage 4 contract (13.2) lists six scopes. Two are new in stage 4.
 | `write:page:confluence` (new) | To create the sample page and edit it when you click a step button |
 | `read:space:confluence` (new) | To find a space for the sample page. Creating a page needs a space id |
 
-The two new scopes exist only for the sample. They are used as you, and only on pages SpecPin created. SpecPin has no delete scope. The app has no web trigger, no external network permission and no remote backend. Eligibility for "Runs on Atlassian" was verified on the deployed version 3.1.0 only. It is **not yet checked** for the stage 4 manifest ([`contracts/stage-4.md`](contracts/stage-4.md) section 17).
+The two new scopes exist only for the sample. They are used as you, and only on pages SpecPin created. SpecPin has no delete scope. The app has no web trigger, no external network permission and no remote backend. The Forge CLI reported the production deployment (version 2.0.0, 15 December 2026, the stage 4 manifest) as eligible for "Runs on Atlassian".
 
 ## 7. Known limits
 
@@ -115,7 +119,21 @@ Reported by the team as verified on its development site on 15 December 2026 (ve
 - A Jira panel can read Confluence as the user. The Confluence byline can read Jira as the user.
 - On a real page: an edit outside the pinned sections gives no flag, a text edit inside gives a flag, bold-only and empty-line edits give no flag. Re-pin, Check now and Acknowledge work. Events arrive within seconds.
 
-Not verified on a real site: the sample page, the step buttons, the agent, and a clean install on a second site.
+Verified on the development site on 16 December 2026 (version 4.0.0): the sample page, the three step buttons and the agent (Rovo chat called the action and reported the same result as the panel).
+
+Verified on a new, empty site on 16 December 2026 (production version 2.0.0, installed from the installation link, one account):
+
+- Install into Jira and Confluence from one link. Confluence failed the first time because it was still being set up; a second install succeeded.
+- With no Confluence space, **Try it with a sample page** said that no space was found and offered **Open Confluence**. After a space was created, it made the page and pinned Refunds and Delivery.
+- The three step buttons: no flag, no flag, then Refunds changed and Delivery unchanged.
+- The overview listed the flagged issue. The byline said "1 issue pinned, 1 flagged".
+- A hand edit to Delivery, without clicking Check now: the page event arrived within about 3 minutes and Delivery showed Changed.
+- Remove pin returned the panel to its empty state.
+- The site had no Rovo (the Free plan does not include it). The panel correctly showed no agent button.
+
+Verified on the team's main site, which has Rovo, on 16 December 2026 (production version 2.0.0, installed from the installation link): the sample flow on a fresh install, then **Ask the SpecPin agent**. Rovo chat opened with the SpecPin agent, which reported "1 of 2 pinned sections changed, first in version 2 … Refunds: changed, Delivery: unchanged", the same as the panel.
+
+Not yet verified: a second account without access to the page, Change page or sections, and a site where the user cannot create pages.
 
 ## 9. Removing the sample
 
