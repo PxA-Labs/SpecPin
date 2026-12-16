@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (stage 4 in progress):** the stage 3 app (pins, page-updated trigger, issue panel, byline, overview) was deployed to the team's development site and its loop was verified there on 15 December 2026 (see [Verified so far](#verified-so-far)). Stage 4 adds sample data, a Rovo agent and hardening. That code is written, **not yet run on a real site**, and is listed in the table below as such. The engine passes 12 of 12 acceptance cases. [`contracts/stage-4.md`](contracts/stage-4.md) governs stage 4. Update this document when the design changes.
+> **Status:** built and deployed (production 2.1.0). Verified on real sites on 15 and 16 December 2026; see [Verified so far](#verified-so-far) and [judge-guide.md section 8](judge-guide.md#8-what-the-team-has-verified). The engine passes 12 of 12 acceptance cases. Update this document when the design changes.
 
 ## Goals
 
@@ -11,7 +11,7 @@
 ## Non-goals
 
 - Managing requirements as objects. SpecPin works on ordinary Confluence pages.
-- Judging whether a change *matters*. SpecPin reports that text changed and shows it; a person decides.
+- Judging whether a change *matters*. SpecPin reports that text changed (it does not show the change); a person decides.
 - Tracking changes from Jira to Confluence (the opposite direction).
 
 ## Components
@@ -95,7 +95,7 @@ Storing hashes instead of page text keeps page content out of app storage. The o
 
 ## Known limits of the approach
 
-- **A trashed or deleted page sends SpecPin no event.** Those events need the extra scope `write:confluence-content`, which the app does not request. The stored result stays as it was. In stage 4 the panel reads the page when opened and shows a warning, not green, if it cannot be read (written, not yet run on a real site). The overview lists flagged issues only, so an unflagged pin on a trashed page shows nowhere until someone opens that issue.
+- **A trashed or deleted page sends SpecPin no event.** Those events need the extra scope `write:confluence-content`, which the app does not request. The stored result stays as it was. In stage 4 the panel reads the page when opened and shows a warning, not green, if it cannot be read. The overview lists flagged issues only, so an unflagged pin on a trashed page shows nowhere until someone opens that issue.
 
 - A section that is both renamed and edited is reported as `removed` (contract 7.1). It flags, but the message is wrong.
 - A deleted section whose exact text exists elsewhere is reported as `moved` and does not flag (contract 7.14).
@@ -120,8 +120,8 @@ Storing hashes instead of page text keeps page content out of app storage. The o
 
 ## Not yet verified on a real site
 
-- The stage 4 code: the sample page, the guided steps, the agent, and the new hardening. Section 15 of [`contracts/stage-4.md`](contracts/stage-4.md) lists the checks the team must run on its first deploy.
-- That the app stays eligible for "Runs on Atlassian" with the stage 4 manifest (Rovo modules and two new scopes). Eligibility was verified for version 3.1.0 only.
+- A trashed or deleted page (the yellow warning in the panel).
+- A second user without access to the page (hidden section names), and a user who cannot create pages.
+- Change page or sections.
 - Whether `selfGenerated` is true for an edit that SpecPin makes as a user.
-- A clean install on a second, empty site.
 - The UI Kit screens cannot be unit-tested. Only their pure helper (`shared/view-model.js`) has tests. The click-through list is in [testing.md](testing.md).

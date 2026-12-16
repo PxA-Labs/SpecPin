@@ -7,8 +7,8 @@
 | Fixture checks | The 12 case folders are well formed and agree with the contract | `npm test` in `specpin/` | Written, passing |
 | Unit tests | Section splitter, normaliser, comparison and matching, plus the list in contract 8.7 | `npm test` in `specpin/`, no Forge needed | Written |
 | Acceptance suite | 12 page edits with the expected verdicts and flagged issues | Unit-level, driven from fixture pages | Passing: 12 of 12 |
-| Integration checks | Event delivery, REST calls, storage, on a real site | `forge deploy`, then `forge logs` | The stage 3 loop was verified on the development site on 15 Dec 2026. Stage 4 features not yet run |
-| Manual click-through | Issue panel, byline item, first-run flow | A person on the development site | Stage 3 loop checked by the team. Items 19 to 28 below not yet run |
+| Integration checks | Event delivery, REST calls, storage, on a real site | `forge deploy`, then `forge logs` | The stage 3 loop was verified on the development site on 15 Dec 2026. The stage 4 features were verified on 16 Dec 2026 (see [judge-guide.md section 8](judge-guide.md#8-what-the-team-has-verified)) |
+| Manual click-through | Issue panel, byline item, first-run flow | A person on the development site | Stage 3 loop checked by the team. Of items 19 to 28, the editor flow (19, 21 and the sample steps) was run on 16 Dec 2026; the viewer items need a second account |
 | Clean-install test | Install from [`judge-guide.md`](judge-guide.md) on a second empty site | A person who did not write the code | Not started |
 
 ## The acceptance suite
@@ -71,7 +71,7 @@ UI Kit screens cannot be unit-tested. The logic behind them (`src/frontend/share
 17. **First use by a new user.** Forge shows an "Allow access" prompt. After allowing, the panel loads.
 18. **Loading and error states.** With the browser set to offline, reload the panel: "SpecPin could not reach its backend. Try again." and a "Try again" button appear.
 
-**Stage 4 additions.** Items 19 to 28 are written, not yet run on a real site. Button labels come from [`contracts/stage-4.md`](contracts/stage-4.md) section 11. Use the same two accounts.
+**Stage 4 additions.** The editor flow was run on 16 Dec 2026 on a new, empty site and on the main site; items that need a second account (viewer, no page access) are not yet run. Button labels come from [`contracts/stage-4.md`](contracts/stage-4.md) section 11. Use the same two accounts.
 
 19. **Empty panel, as an editor.** On an issue with no pin, the panel shows two sentences about pins, then "Try it with a sample page", then "Pin a page of your own".
 20. **Empty panel, as a viewer.** As the account that cannot edit the issue, the panel shows the two sentences and "You need edit permission on this issue to pin it." No text field, no "Load sections", no sample button.

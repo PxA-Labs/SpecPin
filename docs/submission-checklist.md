@@ -14,13 +14,13 @@ Source: the official Codegeist 2026 rules and overview page. If this file and th
 
 - [x] Built on Forge, with a manifest and at least one Forge module
 - [x] Integrates with at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, Rovo (Jira and Confluence, run on the development site)
-- [ ] Deployed to the `production` environment
-- [ ] Distribution set to *Sharing* in the developer console and the installation link copied
-- [ ] Installs and works on a second, empty site by following only the written instructions
-- [ ] First-run sample data lets a judge see the main flow in under two minutes (written, not yet run on a real site)
-- [ ] No licence entry in the manifest (it blocks sharing by installation link)
+- [x] Deployed to the `production` environment (2.1.0, 17 Dec 2026)
+- [x] Distribution set to *Sharing* in the developer console and the installation link copied
+- [x] Installs and works on a second, empty site by following only the written instructions (16 Dec 2026)
+- [x] First-run sample data lets a judge see the main flow in under two minutes (run on two sites, 16 Dec 2026)
+- [x] No licence entry in the manifest (it blocks sharing by installation link)
 - [ ] Works as shown in the video
-- [ ] Still eligible for "Runs on Atlassian" after the stage 4 manifest (verified for version 3.1.0 only; run `forge eligibility` after the first stage 4 deploy)
+- [x] Still eligible for "Runs on Atlassian" after the stage 4 manifest (the Forge CLI reported production 2.0.0 and 2.1.0 eligible)
 
 ## Demo video
 
@@ -43,7 +43,7 @@ Source: the official Codegeist 2026 rules and overview page. If this file and th
 
 ## Bonus prize (one)
 
-- [ ] Rovo agent: the app includes a `rovo:agent` module with at least one action, shown working in the video (written, not yet run on a real site)
+- [ ] Rovo agent: the app includes a `rovo:agent` module with at least one action, shown working in the video (the agent was run on a production install on 16 Dec 2026; the video is still to do)
 - [x] `app.rovo` metadata is required only for a `rovo:mcp` module, from 5 January 2027. SpecPin does not use `rovo:mcp`, so nothing is needed (Forge docs: <https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/>)
 
 ## Honesty checks
