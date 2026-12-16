@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo/final/specpin-logo-light.png" alt="SpecPin. A PxA Labs project" width="520"></p>
+
 # SpecPin
 
 **Know when the spec you are building from has changed.**
@@ -77,4 +79,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. In short:
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, all rights are reserved by the authors.
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 PxA Labs; see [NOTICE](NOTICE).
