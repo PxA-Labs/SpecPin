@@ -1,37 +1,105 @@
-<p align="center"><img src="media/logo/final/specpin-logo-light.png" alt="SpecPin. A PxA Labs project" width="520"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/logo/final/specpin-logo-dark.png">
+    <img src="media/logo/final/specpin-logo-light.png" alt="SpecPin. A PxA Labs project" width="520">
+  </picture>
+</p>
 
-# SpecPin
+<p align="center">
+  <b>Know when the spec you are building from has changed.</b><br>
+  An Atlassian Forge app that pins a Jira issue to the sections of a Confluence page it depends on,
+  and flags the issue only when one of those sections changes.
+</p>
 
-**Know when the spec you are building from has changed.**
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <a href="https://developer.atlassian.com/platform/forge/"><img src="https://img.shields.io/badge/built%20on-Atlassian%20Forge-0052CC?logo=atlassian&logoColor=white" alt="Built on Atlassian Forge"></a>
+  <img src="https://img.shields.io/badge/runtime-nodejs24.x-5FA04E?logo=nodedotjs&logoColor=white" alt="Runtime: nodejs24.x">
+  <img src="https://img.shields.io/badge/tests-470%20passing-2ea44f" alt="470 tests passing">
+  <img src="https://img.shields.io/badge/acceptance-12%2F12-2ea44f" alt="Acceptance suite: 12 of 12">
+  <br>
+  <img src="https://img.shields.io/badge/Jira-issue%20panel%20%C2%B7%20overview-0052CC?logo=jira&logoColor=white" alt="Jira: issue panel and overview page">
+  <img src="https://img.shields.io/badge/Confluence-byline%20item-172B4D?logo=confluence&logoColor=white" alt="Confluence: byline item">
+  <img src="https://img.shields.io/badge/Rovo-agent-6554C0" alt="Rovo agent">
+  <img src="https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-00875A" alt="Runs on Atlassian: eligible">
+  <img src="https://img.shields.io/badge/comparison-deterministic%2C%20no%20LLM-0b0b0c" alt="Deterministic comparison, no LLM">
+  <br>
+  <a href="https://codegeist2026.devpost.com"><img src="https://img.shields.io/badge/Codegeist%202026-Apps%20for%20Software%20Teams-ff4b0a" alt="Codegeist 2026: Apps for Software Teams"></a>
+  <a href="https://github.com/PxA-Labs"><img src="https://img.shields.io/badge/by-PxA%20Labs-111316" alt="By PxA Labs"></a>
+</p>
 
-SpecPin is an Atlassian Forge app for Jira and Confluence. It records which version and which sections of a Confluence page a Jira issue was built against. When the page changes, SpecPin compares it section by section and flags only the issues that rely on a changed section.
+<p align="center">
+  <a href="docs/judge-guide.md"><b>Judge guide</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="docs/architecture.md"><b>Architecture</b></a> ·
+  <a href="docs/privacy.md"><b>Privacy</b></a> ·
+  <a href="SECURITY.md"><b>Security</b></a>
+</p>
 
-Built for [Codegeist 2026](https://codegeist2026.devpost.com) in the *Apps for Software Teams* category.
+> **Status:** feature-complete and deployed to production (version 2.1.0). Installed from the installation link on
+> a new, empty site and tested end to end on 16 December 2026. See [Status](#status).
 
-> **Status:** feature-complete and deployed to production (version 2.1.0). Installed from the installation link on a new, empty site and tested end to end on 16 December 2026. See [Status](#status).
+## Contents
+
+- [The problem](#the-problem)
+- [How it works](#how-it-works)
+- [Where it appears](#where-it-appears)
+- [Status](#status)
+- [Quick start](#quick-start)
+- [Privacy and security](#privacy-and-security)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+- [Team](#team)
+- [Contributing](#contributing)
+- [Licence](#licence)
 
 ## The problem
 
-Acceptance criteria often live on a Confluence page that a Jira issue links to. When someone edits that page mid-sprint, the person doing the work has two options today:
+Acceptance criteria often live on a Confluence page that a Jira issue links to. When someone edits that page
+mid-sprint, the person doing the work has two options today:
 
 - watch the whole page and be notified about every edit, relevant or not, or
 - watch nothing and find out at review or QA.
 
-Jira does not know which version of the page an issue was built against, so a spec change reaches either everyone or no one.
+Jira does not know which version of the page an issue was built against, so a spec change reaches either everyone or
+no one.
 
 ## How it works
 
+```
+Pin ─► page updated ─► split into sections at headings ─► strip formatting ─► SHA-256 ─► compare with the pin
+                                                                                              │
+                         unchanged: nothing happens ◄─────────────────────────────────────────┤
+                         changed: flag only the issues pinned to that section ◄───────────────┘
+```
+
 1. **Pin.** In the Jira issue panel, pin the issue to one or more sections of a Confluence page at its current version.
-2. **Detect.** When the page is updated, SpecPin fetches the new version, splits it into sections at headings, and compares each section with the pinned one. The comparison is deterministic code, not an LLM.
+2. **Detect.** When the page is updated, SpecPin fetches the new version, splits it into sections at headings, and
+   compares each section with the pinned one. The comparison is deterministic code, not an LLM
+   ([ADR 0002](docs/decisions/0002-deterministic-comparison-no-llm.md)).
 3. **Flag.** Only issues pinned to a changed section are flagged. Formatting-only edits flag nothing.
-4. **Resolve.** The issue shows which pinned sections changed, with two actions: *Acknowledge* (keep working against the old version) or *Re-pin* (accept the new version). SpecPin says that text changed, not what changed: it stores section heading titles and hashes, not the page body text. A before and after view is planned, not built.
-5. **Inform the author.** On the Confluence page, a byline item lists the Jira issues pinned to the page and how many are flagged.
+4. **Resolve.** The issue shows which pinned sections changed, with two actions: *Acknowledge* (keep working against
+   the old version) or *Re-pin* (accept the new version). SpecPin says that text changed, not what changed: it stores
+   section heading titles and hashes, not the page body text. A before and after view is planned, not built.
+5. **Inform the author.** On the Confluence page, a byline item lists the Jira issues pinned to the page and how many
+   are flagged.
 
 See [docs/architecture.md](docs/architecture.md) for the design and its known limits.
 
+## Where it appears
+
+| Surface | Forge module | What it does |
+|---|---|---|
+| Jira issue | `jira:issuePanel` | Pin sections, see which pinned sections changed, Acknowledge or Re-pin, Check now, try a sample page |
+| Jira Apps menu | `jira:globalPage` | Overview of the flagged issues across the site |
+| Confluence page | `confluence:contentBylineItem` | Lists the issues pinned to the page and how many are flagged |
+| Rovo | `rovo:agent` | Answers whether an issue's pinned sections have changed, through one read-only action |
+| Background | `trigger` on page updates | Re-checks pinned sections when a page changes |
+
 ## Status
 
-Production and development are separate Forge environments with their own version numbers. Production is what the installation link installs.
+Production and development are separate Forge environments with their own version numbers. Production is what the
+installation link installs.
 
 **Tested by hand on real sites (16 December 2026):**
 
@@ -41,41 +109,80 @@ Production and development are separate Forge environments with their own versio
 | The team's main site, which has Rovo | production 2.0.0 | Install from the link; sample flow; **Ask the SpecPin agent** gave the same result as the panel |
 | The team's main site | development 3.1.0 to 4.0.0 | Edits outside pinned sections, bold-only and empty-line edits give no flag; text edits flag; Acknowledge, Re-pin, Check now |
 
-**Automated:** 470 tests, including the 12 engine acceptance cases (12 of 12 pass).
+**Automated:** 470 tests, including the 12 engine acceptance cases (12 of 12 pass). Run them with `npm test` in
+`specpin/`; see [docs/testing.md](docs/testing.md).
 
-**Not built:** a before and after text view. **Not tested on a real site:** a second user without access to the page, Change page or sections, a user who cannot create pages, a trashed page. Known limits are in [docs/judge-guide.md](docs/judge-guide.md#7-known-limits).
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `specpin/` | The Forge app: manifest, backend functions, UI Kit frontend |
-| `docs/architecture.md` | Components, data flow, data model, limits |
-| `docs/development.md` | Environment setup, deploy, install, logs, troubleshooting |
-| `docs/testing.md` | Test strategy and the acceptance suite |
-| `docs/decisions/` | Architecture decision records |
-| `docs/judge-guide.md` | Install, a two-minute walkthrough, what each screen means, limits |
-| `docs/demo-outline.md` | Facts to show in a demo video |
-| `docs/contracts/` | Contracts for each stage |
-| `docs/submission-checklist.md` | What the hackathon submission requires |
-| `docs/research/` | Idea research: ranked ideas, prior work, Forge capability notes |
-| `docs/hackathon/` | Judging rubric |
+**Not built:** a before and after text view. **Not tested on a real site:** a second user without access to the page,
+Change page or sections, a user who cannot create pages, a trashed page. Known limits are in
+[docs/judge-guide.md](docs/judge-guide.md#7-known-limits).
 
 ## Quick start
 
-Requires Node.js 22 or 24 and the Forge CLI. Full instructions are in [docs/development.md](docs/development.md).
+**To try the app,** install it on a Jira and Confluence Cloud site from the installation link and follow the
+two-minute walkthrough in the [judge guide](docs/judge-guide.md).
+
+**To develop it,** you need Node.js 22 or 24 and the
+[Forge CLI](https://developer.atlassian.com/platform/forge/cli-reference/). Full instructions are in
+[docs/development.md](docs/development.md).
 
 ```sh
 cd specpin
 npm install
+npm test
 forge lint
 forge deploy -e development
 forge install --upgrade -e development
 ```
 
+## Privacy and security
+
+- **Runs on Atlassian:** no web trigger, no external network permission, no remote backend.
+- **Hashes, not text:** SpecPin stores heading titles, positions and SHA-256 hashes, never page or issue body text
+  ([ADR 0004](docs/decisions/0004-store-hashes-not-page-text.md)).
+- **Acts as you:** the panel, overview, byline and agent read pages and issues with the signed-in user's permissions.
+- **No delete scope:** the write scope is used only on the sample page SpecPin creates.
+
+Details are in the [privacy policy](docs/privacy.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `specpin/` | The Forge app: manifest, backend functions, UI Kit frontend, tests |
+| `docs/architecture.md` | Components, data flow, data model, limits |
+| `docs/development.md` | Environment setup, deploy, install, logs, troubleshooting |
+| `docs/testing.md` | Test strategy and the acceptance suite |
+| `docs/decisions/` | Architecture decision records |
+| `docs/judge-guide.md` | Install, a two-minute walkthrough, what each screen means, limits |
+| `docs/privacy.md` | What SpecPin stores, reads and writes |
+| `docs/demo-outline.md` | Facts to show in a demo video |
+| `docs/contracts/` | Contracts for each stage |
+| `docs/submission-checklist.md` | What the hackathon submission requires |
+| `docs/research/` | Idea research: ranked ideas, prior work, Forge capability notes |
+| `docs/hackathon/` | Judging rubric |
+| `media/logo/` | The SpecPin logo |
+
+## Documentation
+
+[Judge guide](docs/judge-guide.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) ·
+[Testing](docs/testing.md) · [Privacy](docs/privacy.md) · [Decisions](docs/decisions/) ·
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+
+## Team
+
+SpecPin is built by [PxA Labs](https://github.com/PxA-Labs) for [Codegeist 2026](https://codegeist2026.devpost.com)
+in the *Apps for Software Teams* category:
+
+- Purvansh Joshi
+- Archit Mittal
+- Aviral Mittal
+- Anubhav Kiroula
+
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. In short: branch from `main`, write tests first for comparison logic, keep pull requests small, and never commit credentials.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. In short: branch from `main`, write tests first
+for comparison logic, keep pull requests small, and never commit credentials. Everyone taking part is expected to
+follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Licence
 
